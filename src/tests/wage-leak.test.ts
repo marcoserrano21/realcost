@@ -10,7 +10,7 @@ import {
 import { sanitizeProps } from "../lib/analyticsProps.ts";
 import { compareOgCopy } from "../lib/compareOg.ts";
 import { sharePosterContent } from "../lib/sharePosterContent.ts";
-import { decodeComparison, encodeComparison, shareText } from "../lib/sharing.ts";
+import { bandLabel, decodeComparison, encodeComparison, hoursToBand, shareText } from "../lib/sharing.ts";
 
 const WAGE = 23.47;
 const PRICES = [1, 19.99, 150, 1234.56, MAX_PRICE];
@@ -68,15 +68,20 @@ test("share URLs, copy, and posters cannot recover a wage", () => {
     const shiftsLabel = formatShifts(result.shifts);
     const priceLabel = formatMoney(price);
 
+    const band = hoursToBand(result.hours);
     const urls = [
       encodeComparison("https://realcost.app", { price }),
       encodeComparison("https://realcost.app", { price }, { shareId: "abcdefghij" }),
       encodeComparison("https://realcost.app", { price }, { shareId: "abcdefghij", isReply: true }),
+      encodeComparison("https://realcost.app", { price }, { shareId: "abcdefghij", band }),
+      encodeComparison("https://realcost.app", { price }, { shareId: "abcdefghij", isReply: true, band }),
     ];
     const texts = [
       shareText(priceLabel),
       shareText(priceLabel, { challenge: true }),
       shareText(priceLabel, { isReply: true }),
+      shareText(priceLabel, { bandLabel: bandLabel(band) }),
+      shareText(priceLabel, { isReply: true, bandLabel: bandLabel(band) }),
     ];
     const posters = [
       sharePosterContent({ price, hours: result.hours, variant: "standard" }, { formatMoney, formatHours }),
@@ -86,8 +91,12 @@ test("share URLs, copy, and posters cannot recover a wage", () => {
     for (const url of urls) {
       const params = new URL(url).searchParams;
       assert.equal(params.has("h"), false, url);
+      assert.equal(params.has("wage"), false, url);
+      if (params.has("b")) {
+        assert.equal(params.get("b"), band, url);
+      }
       for (const key of params.keys()) {
-        assert.ok(key === "p" || key === "s" || key === "reply", `unexpected param ${key} in ${url}`);
+        assert.ok(key === "p" || key === "s" || key === "reply" || key === "b", `unexpected param ${key} in ${url}`);
       }
       assert.equal(textContains(url, shiftsLabel), false);
       assertCannotRecoverWage(url, "url");

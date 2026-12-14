@@ -2,24 +2,19 @@
 
 import { useRef, useState } from "react";
 import { clampWage, DEFAULT_UNITS, Units } from "@/lib/calc";
-import {
-  setName as setStoredName,
-  setPersonalization,
-} from "@/lib/storage";
-import type { SpendingFocus, Tone } from "@/lib/storage";
+import { DEFAULT_PERSONALIZATION, setPersonalization } from "@/lib/storage";
 import {
   formatBucketWage,
   midpointForBucket,
   WAGE_BUCKETS,
   type WageBucketId,
 } from "@/lib/wageBuckets";
-import PersonalizationFields from "@/components/PersonalizationFields";
 import OnboardingCostPreview from "@/components/OnboardingCostPreview";
 import { track } from "@/lib/analytics";
 import { triggerHaptic } from "@/lib/haptics";
 import { sanitizeDecimalInput } from "@/lib/numericInput";
 
-const TOTAL_STEPS = 3;
+const TOTAL_STEPS = 2;
 
 export default function UnitsSetup({
   onDone,
@@ -30,14 +25,10 @@ export default function UnitsSetup({
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const [wage, setWage] = useState("");
   const [bucket, setBucket] = useState<WageBucketId | null>(null);
-  const [name, setName] = useState("");
-  const [spendingFocus, setSpendingFocus] = useState<SpendingFocus | null>(null);
-  const [tone, setTone] = useState<Tone | null>(null);
   const wageInputRef = useRef<HTMLInputElement>(null);
 
   const wageNum = parseFloat(wage);
-  const canContinue = wageNum > 0;
-  const canOpen = Boolean(name.trim()) && spendingFocus != null && tone != null;
+  const canOpen = wageNum > 0;
   const progress = `${step + 1} of ${TOTAL_STEPS}`;
 
   const handleBucketSelect = (id: WageBucketId) => {
@@ -53,13 +44,17 @@ export default function UnitsSetup({
   };
 
   const finish = () => {
-    if (!canOpen || spendingFocus == null || tone == null) return;
+    if (!canOpen) return;
     const safeWage = clampWage(wageNum);
     if (!(safeWage > 0)) return;
-    setStoredName(name.trim());
-    setPersonalization({ spendingFocus, tone });
+    // Value before commitment: wage is the only gate. Name, focus, and
+    // voice stay optional in Settings, with quiet defaults until then.
+    setPersonalization(DEFAULT_PERSONALIZATION);
     triggerHaptic([10, 40, 14]);
-    track("onboarding_completed", { tone, focus: spendingFocus });
+    track("onboarding_completed", {
+      tone: DEFAULT_PERSONALIZATION.tone,
+      focus: DEFAULT_PERSONALIZATION.spendingFocus,
+    });
     onDone({
       hourlyWage: safeWage,
       shiftHours: DEFAULT_UNITS.shiftHours,
@@ -102,6 +97,7 @@ export default function UnitsSetup({
               <h1 id="onboarding-title">See the price in your time.</h1>
               <p className="onboarding-copy">
                 RealCost turns a price into hours of your life, then asks what it costs someone else.
+                One quick rate and you can run your first price.
               </p>
               <button type="button" className="primary-action pressable" onClick={() => goForward(1)}>
                 See it differently
@@ -138,7 +134,7 @@ export default function UnitsSetup({
               </div>
               {bucket && bucket !== "custom" ? (
                 <label className="field-label" htmlFor="hourly-wage">
-                  Using midpoint — edit exact rate anytime in Settings
+                  Using midpoint, edit your exact rate anytime in Settings
                 </label>
               ) : (
                 <label className="field-label" htmlFor="hourly-wage">
@@ -159,63 +155,16 @@ export default function UnitsSetup({
                     setWage(sanitizeDecimalInput(event.target.value));
                   }}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter" && canContinue) goForward(2);
+                    if (event.key === "Enter" && canOpen) finish();
                   }}
                   aria-describedby="wage-note"
                 />
                 <span>/ hr</span>
               </div>
               <p className="field-note" id="wage-note">
-                No account. No bank link. Edit your exact rate later in Settings.
+                No account. No bank link. Sharing only sends a price and an hours range, never this
+                rate. Personalize later in Settings if you want.
               </p>
-              <div className="onboarding-actions">
-                <button type="button" className="secondary-action pressable" onClick={goBack}>
-                  Back
-                </button>
-                <button
-                  type="button"
-                  className="primary-action pressable"
-                  disabled={!canContinue}
-                  onClick={() => goForward(2)}
-                >
-                  Continue
-                </button>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div className="onboarding-screen">
-              <div className="eyebrow">Make it yours</div>
-              <h1 id="onboarding-title">Tune the voice. Add your name.</h1>
-              <p className="onboarding-copy">
-                Personalization stays local. Shift length and dinner cost live in Settings.
-              </p>
-              <PersonalizationFields
-                spendingFocus={spendingFocus}
-                tone={tone}
-                onFocusChange={setSpendingFocus}
-                onToneChange={setTone}
-              />
-              <label className="field-label" htmlFor="display-name">
-                Your name
-              </label>
-              <input
-                id="display-name"
-                className="text-field"
-                placeholder="e.g. Maya"
-                value={name}
-                required
-                autoComplete="nickname"
-                onChange={(event) => setName(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && canOpen) finish();
-                }}
-              />
-              <div className="privacy-note">
-                <span className="privacy-dot" aria-hidden="true" />
-                Saved only in this browser
-              </div>
               <div className="onboarding-actions">
                 <button type="button" className="secondary-action pressable" onClick={goBack}>
                   Back

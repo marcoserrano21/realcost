@@ -166,13 +166,8 @@ function SettingsForm({ seed }: { seed: Baseline }) {
           <AppearanceControls />
         </SettingsSection>
 
-        <SettingsSection
-          title="Sharing"
-          description="Links never include hours. A friend only gets the price, then works out their own hours on their device."
-        >
-          <p className="settings-inline-note">
-            Price or hours, never both. That keeps your wage on this device.
-          </p>
+        <SettingsSection title="How sharing works">
+          <p className="settings-inline-note">A link carries the price and an hours range, like about 3 to 5 hours. Never your wage or exact hours. Your friend works out their own number on their device. A reply only updates your Shared list when you open their reply link on this device. Nothing syncs to a server.</p>
         </SettingsSection>
 
         <SettingsSection title="Voice">

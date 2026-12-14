@@ -7,12 +7,11 @@ import {
   addComparisonEntry,
   addLogEntry,
   getWeekSummary,
-  markWelcomeSeen,
   setUnits,
 } from "@/lib/storage";
 import type { Choice, PurchaseCategory } from "@/lib/storage";
 import { getDecisionCopy } from "@/lib/copy";
-import { encodeComparison, newShareId, shareText } from "@/lib/sharing";
+import { bandLabel, encodeComparison, hoursToBand, newShareId, shareText } from "@/lib/sharing";
 import { shareLink } from "@/lib/nativeShare";
 import { track } from "@/lib/analytics";
 import { triggerHaptic } from "@/lib/haptics";
@@ -21,14 +20,12 @@ import {
   usePausedStreak,
   usePersonalization,
   useUnits,
-  useWelcomeSeen,
 } from "@/lib/useLocalData";
 import UnitsSetup from "@/components/UnitsSetup";
 import ResultCard from "@/components/ResultCard";
 import DecisionSheet from "@/components/DecisionSheet";
 import CategoryPicker from "@/components/CategoryPicker";
 import ShareCard from "@/components/ShareCard";
-import WelcomeModal from "@/components/WelcomeModal";
 import CashAmountField from "@/components/CashAmountField";
 import WeeklyStreak from "@/components/WeeklyStreak";
 import InstallPrompt from "@/components/InstallPrompt";
@@ -59,7 +56,6 @@ export default function Home() {
   const name = useDisplayName();
   const streak = usePausedStreak();
   const personalization = usePersonalization();
-  const welcomeSeen = useWelcomeSeen();
   const [price, setPrice] = useState("");
   const [lockedChoice, setLockedChoice] = useState<Choice | null>(null);
   const [copied, setCopied] = useState(false);
@@ -177,7 +173,6 @@ export default function Home() {
 
   const displayPrice = hasPrice ? priceNum : held?.price ?? 0;
   const displayResult = hasPrice && liveResult ? liveResult : held?.result ?? null;
-  const showWelcome = Boolean(units) && !welcomeSeen;
   const slotOpen = cardEntered && !resultsLeaving && Boolean(displayResult);
 
   const categoryLabel =
@@ -215,8 +210,9 @@ export default function Home() {
     if (!liveResult || !hasPrice) return;
     const shareId = newShareId();
     track("share_started", { challenge: asChallenge });
-    const shareUrl = encodeComparison(window.location.origin, { price: priceNum }, { shareId });
-    const text = shareText(formatMoney(priceNum), { challenge: asChallenge });
+    const band = hoursToBand(liveResult.hours);
+    const shareUrl = encodeComparison(window.location.origin, { price: priceNum }, { shareId, band });
+    const text = shareText(formatMoney(priceNum), { challenge: asChallenge, bandLabel: bandLabel(band) });
 
     const result = await shareLink({
       title: asChallenge ? "Same price. What does it cost you?" : "What does this actually cost you?",
@@ -247,10 +243,6 @@ export default function Home() {
       markA2HSPeak("share");
       setTimeout(() => setCopied(false), 1600);
     }
-  };
-
-  const dismissWelcome = () => {
-    markWelcomeSeen();
   };
 
   const onPriceChange = (next: string) => {
@@ -380,8 +372,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-
-      {showWelcome && <WelcomeModal name={name} onClose={dismissWelcome} />}
 
       <InstallPrompt />
 

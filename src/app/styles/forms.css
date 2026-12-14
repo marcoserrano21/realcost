@@ -64,6 +64,11 @@
   color: var(--subtle);
 }
 
+.money-field > span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .money-field > span:last-child {
   font-size: 0.85rem;
 }

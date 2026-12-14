@@ -21,8 +21,8 @@ export default function AppearanceControls() {
   return (
     <div className="settings-look">
       <div className="settings-look-block">
-        <span className="settings-row-label">Theme</span>
-        <div className="segmented" role="radiogroup" aria-label="Color theme">
+        <span className="settings-row-label" id="appearance-theme-label">Theme</span>
+        <div className="segmented" role="radiogroup" aria-labelledby="appearance-theme-label">
           {THEME_OPTIONS.map((option) => (
             <button
               key={option.value}
@@ -38,8 +38,8 @@ export default function AppearanceControls() {
         </div>
       </div>
       <div className="settings-look-block">
-        <span className="settings-row-label">Motion</span>
-        <div className="segmented" role="radiogroup" aria-label="Motion preference">
+        <span className="settings-row-label" id="appearance-motion-label">Motion</span>
+        <div className="segmented" role="radiogroup" aria-labelledby="appearance-motion-label">
           {MOTION_OPTIONS.map((option) => (
             <button
               key={option.value}
