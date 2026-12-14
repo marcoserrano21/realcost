@@ -83,8 +83,9 @@ export default function CompareClient() {
 
   const onWageChange = (raw: string) => setWageInput(sanitizeDecimalInput(raw));
 
-  const handleReveal = (timestamp: number) => {
+  const handleReveal = () => {
     if (!myResult) return;
+    const timestamp = Date.now();
     const safeWage = clampWage(wageNum);
     if (!(safeWage > 0)) return;
     // The visitor's rate stays local: it is recorded as myRate on the
@@ -230,7 +231,7 @@ export default function CompareClient() {
             <p className="text-[var(--subtle)] text-xs text-center" style={{ margin: 0 }}>
               Enter your rate to personalize. Your wage stays on this device, never in the link. Links only carry a price and an hours range.
             </p>
-            <button type="button" disabled={!canReveal} onClick={() => handleReveal(Date.now())} className="primary-action pressable w-full">
+            <button type="button" disabled={!canReveal} onClick={handleReveal} className="primary-action pressable w-full">
               See my hours
             </button>
           </div>
