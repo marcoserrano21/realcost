@@ -296,8 +296,14 @@ export function getComparisonLog(): ComparisonEntry[] {
   return normalizeComparisons(parsed);
 }
 
-export function addComparisonEntry(entry: Omit<ComparisonEntry, "id"> & { id?: string }): ComparisonEntry {
-  const full: ComparisonEntry = { ...entry, id: entry.id || newId() };
+export function addComparisonEntry(
+  entry: Omit<ComparisonEntry, "id" | "timestamp"> & { id?: string; timestamp?: number }
+): ComparisonEntry {
+  const full: ComparisonEntry = {
+    ...entry,
+    id: entry.id || newId(),
+    timestamp: entry.timestamp ?? Date.now(),
+  };
   if (typeof window === "undefined") return full;
   const log = getComparisonLog();
   log.push(full);

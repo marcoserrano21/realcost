@@ -85,7 +85,6 @@ export default function CompareClient() {
 
   const handleReveal = () => {
     if (!myResult) return;
-    const timestamp = Date.now();
     const safeWage = clampWage(wageNum);
     if (!(safeWage > 0)) return;
     // The visitor's rate stays local: it is recorded as myRate on the
@@ -99,7 +98,6 @@ export default function CompareClient() {
       myRate: safeWage,
       peerBand: senderBand,
       shareId,
-      timestamp,
     });
     track("recipient_calculation_completed");
     triggerHaptic([8, 30, 12]);
