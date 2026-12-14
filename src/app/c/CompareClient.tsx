@@ -32,7 +32,7 @@ export default function CompareClient() {
   const senderBandLabel = bandLabel(senderBand);
   const shareId = decoded?.shareId;
   const isReply = Boolean(decoded?.isReply);
-  const [wage, setWage] = useState("");
+  const [wageInput, setWageInput] = useState<string | null>(null);
   const [myName, setMyName] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -41,13 +41,10 @@ export default function CompareClient() {
   const comparisons = useComparisonLog();
   const storedUnits = useUnits();
 
-  // Prefill a returning visitor's saved rate. Read-only: revealing here
-  // never writes back to the device owner's units.
-  useEffect(() => {
-    if (storedUnits && storedUnits.hourlyWage > 0) {
-      setWage((current) => (current ? current : String(storedUnits.hourlyWage)));
-    }
-  }, [storedUnits]);
+  // Prefill a returning visitor's saved rate until they type their own.
+  // Read-only: revealing here never writes back to the device owner's units.
+  const wage =
+    wageInput ?? (storedUnits && storedUnits.hourlyWage > 0 ? String(storedUnits.hourlyWage) : "");
 
   useEffect(() => {
     const current = new URL(window.location.href);
@@ -84,7 +81,7 @@ export default function CompareClient() {
     ? computeRealCost(price, { hourlyWage: wageNum, shiftHours: 8, dinnerCost: 25 })
     : null;
 
-  const onWageChange = (raw: string) => setWage(sanitizeDecimalInput(raw));
+  const onWageChange = (raw: string) => setWageInput(sanitizeDecimalInput(raw));
 
   const handleReveal = (timestamp: number) => {
     if (!myResult) return;
