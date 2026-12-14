@@ -1,4 +1,5 @@
 import { DEFAULT_UNITS, Units } from "./calc";
+import { isHoursBandId, type HoursBandId } from "./sharing";
 import { startOfWeek } from "./week";
 
 const UNITS_KEY = "realcost:units";
@@ -249,6 +250,8 @@ export type ComparisonEntry = {
   role: ComparisonRole;
   peerName?: string;
   peerHours?: number;
+  /** Friend's hours as a band id from their reply link. Never exact hours. */
+  peerBand?: HoursBandId;
   /** Receiver's take-home rate — local only, never shared in URLs. */
   myRate?: number;
   /** Opaque id embedded in share links for the reaction loop. */
@@ -273,6 +276,7 @@ function normalizeComparisons(entries: Partial<ComparisonEntry>[]): ComparisonEn
       role: (entry.role as ComparisonRole) || "sent",
       peerName: entry.peerName,
       peerHours: entry.peerHours,
+      peerBand: isHoursBandId(entry.peerBand) ? entry.peerBand : undefined,
       myRate: typeof entry.myRate === "number" && entry.myRate > 0 ? entry.myRate : undefined,
       shareId: entry.shareId,
       seenAt: typeof entry.seenAt === "number" ? entry.seenAt : undefined,
@@ -305,7 +309,7 @@ export function addComparisonEntry(entry: Omit<ComparisonEntry, "id"> & { id?: s
 export function updateComparisonEntry(
   id: string,
   patch: Partial<
-    Pick<ComparisonEntry, "price" | "hours" | "note" | "role" | "peerHours" | "myRate" | "shareId" | "seenAt">
+    Pick<ComparisonEntry, "price" | "hours" | "note" | "role" | "peerHours" | "peerBand" | "myRate" | "shareId" | "seenAt">
   >
 ): ComparisonEntry | null {
   if (typeof window === "undefined") return null;
@@ -321,7 +325,8 @@ export function updateComparisonEntry(
 /** Apply a friend reaction onto a Sent share (local-only; never needs a server). */
 export function applyShareReaction(
   shareId: string,
-  reactionHours?: number
+  reactionHours?: number,
+  peerBand?: HoursBandId
 ): ComparisonEntry | null {
   if (typeof window === "undefined" || !shareId) return null;
   const log = getComparisonLog();
@@ -332,6 +337,7 @@ export function applyShareReaction(
     seenAt: Date.now(),
     peerHours:
       typeof reactionHours === "number" && reactionHours > 0 ? reactionHours : log[index].peerHours,
+    peerBand: isHoursBandId(peerBand) ? peerBand : log[index].peerBand,
   };
   window.localStorage.setItem(COMPARISON_LOG_KEY, JSON.stringify(log));
   notifyClientStore();

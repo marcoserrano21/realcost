@@ -5,7 +5,6 @@ import Link from "next/link";
 import { formatHours, formatMoney } from "@/lib/calc";
 import {
   deleteComparisonEntry,
-  notifyClientStore,
   updateComparisonEntry,
 } from "@/lib/storage";
 import type { ComparisonEntry } from "@/lib/storage";
@@ -13,11 +12,10 @@ import {
   EMPTY_COMPARISONS,
   useComparisonLog,
   usePersonalization,
-  useShowHonesty,
   useUnits,
 } from "@/lib/useLocalData";
 import { getFeedEmptyCopy } from "@/lib/copy";
-import { encodeComparison, shareText } from "@/lib/sharing";
+import { bandLabel, encodeComparison, hoursToBand, shareText } from "@/lib/sharing";
 import { shareLink } from "@/lib/nativeShare";
 import { track } from "@/lib/analytics";
 import PageEnter from "@/components/PageEnter";
@@ -27,7 +25,6 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import BounceLoader from "@/components/BounceLoader";
 import { TrashIcon } from "@/components/icons";
 
-const HONESTY_KEY = "realcost:reaction_honesty_seen";
 const PAGE_SIZE = 10;
 
 type SharedSectionKey = "waiting" | "seen" | "received";
@@ -90,7 +87,11 @@ function SharedCard({
       {entry.role === "sent" && entry.seenAt ? (
         <p className="text-xs text-[var(--success)] mt-1">
           Seen
-          {entry.peerHours != null ? ` · they said ${formatHours(entry.peerHours)}` : ""}
+          {entry.peerBand
+            ? ` · they said ${bandLabel(entry.peerBand)}`
+            : entry.peerHours != null
+              ? ` · they said ${formatHours(entry.peerHours)}`
+              : ""}
           {peerLabel ? ` · ${peerLabel}` : ""}
         </p>
       ) : entry.role === "sent" ? (
@@ -114,11 +115,11 @@ function SharedCard({
         </p>
       ) : null}
       {entry.note ? <p className="text-xs text-[var(--champagne)] mt-1">{entry.note}</p> : null}
-      {entry.role === "received" && entry.peerHours !== undefined && (
+      {entry.role === "received" && (entry.peerBand || entry.peerHours !== undefined) && (
         <p className="text-xs text-[var(--subtle)] mt-1">
-          {peerLabel
-            ? `${peerLabel} said ${formatHours(entry.peerHours)}. You said ${formatHours(entry.hours)}.`
-            : `They said ${formatHours(entry.peerHours)}. You said ${formatHours(entry.hours)}.`}
+          {peerLabel ? `${peerLabel} said` : "They said"}{" "}
+          {entry.peerBand ? bandLabel(entry.peerBand) : formatHours(entry.peerHours ?? 0)}. You said{" "}
+          {formatHours(entry.hours)}.
         </p>
       )}
       <div
@@ -188,8 +189,6 @@ export default function FeedPage() {
   const units = useUnits();
   const tone = usePersonalization().tone;
   const log = useComparisonLog() ?? EMPTY_COMPARISONS
-  const honesty = useShowHonesty(HONESTY_KEY);
-  const showHonesty = honesty === true;
   const [copied, setCopied] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editNote, setEditNote] = useState("");
@@ -203,11 +202,6 @@ export default function FeedPage() {
       const next = typeof update === "function" ? update(current) : update;
       return { key: pageKey, page: next };
     });
-  };
-
-  const dismissHonesty = () => {
-    window.localStorage.setItem(HONESTY_KEY, "1");
-    notifyClientStore();
   };
 
   const sorted = useMemo(() => [...log].sort((a, b) => b.timestamp - a.timestamp), [log]);
@@ -293,12 +287,13 @@ export default function FeedPage() {
   };
 
   const handleReshare = async (entry: ComparisonEntry) => {
+    const band = hoursToBand(entry.hours);
     const shareUrl = encodeComparison(
       window.location.origin,
       { price: entry.price },
-      { shareId: entry.shareId }
+      { shareId: entry.shareId, band }
     );
-    const text = shareText(formatMoney(entry.price));
+    const text = shareText(formatMoney(entry.price), { bandLabel: bandLabel(band) });
     const result = await shareLink({
       title: "What does this actually cost you?",
       text,
@@ -353,23 +348,15 @@ export default function FeedPage() {
   return (
     <main className="screen-shell">
       <PageEnter className="w-full max-w-sm flex flex-col gap-5 items-center">
-        <ScreenHeader title="Shared" kicker="Prices you sent. Replies that land back here.">
+        <ScreenHeader title="Shared" kicker="Prices you sent, and replies you open here.">
           <p className={`header-copied text-xs text-[var(--success)]${copied ? " is-on" : ""}`} aria-hidden={copied ? undefined : true}>
             Link copied
           </p>
         </ScreenHeader>
 
-        {showHonesty ? (
-          <div className="shared-honesty surface-card w-full">
-            <p>
-              Reactions update on this device when you open their reply link. They are not synced to
-              a server.
-            </p>
-            <button type="button" className="link-action" onClick={dismissHonesty}>
-              Got it
-            </button>
-          </div>
-        ) : null}
+        <div className="shared-honesty surface-card w-full">
+          <p>How this works: a link carries the price and an hours range, like about 3 to 5 hours. Never your wage or exact hours. Your friend works out their own number on their device. When they send a reply link and you open it here, this list updates on this device only. Nothing syncs to a server.</p>
+        </div>
 
         {sorted.length === 0 ? (
           <div className="w-full flex flex-col gap-3">

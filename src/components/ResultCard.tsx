@@ -35,6 +35,9 @@ export default function ResultCard({
       </span>
       <LifeSpanGloss hours={result.hours} className="result-life-span" />
 
+      <p className="text-[var(--subtle)] text-xs text-center mt-2" style={{ margin: 0 }}>
+        Based on your take-home hourly rate. Actual hours and income can vary.
+      </p>
       <div className="result-metrics flex gap-4 text-[var(--muted)] text-sm mt-2 flex-wrap justify-center">
         <span>{formatShifts(result.shifts)}</span>
         <span className="text-[var(--border)]">·</span>

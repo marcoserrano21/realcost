@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { computeRealCost, formatHours, formatLifeSpan, formatMoney, benchmarkHoursForPrice, US_MEDIAN_HOURLY_WAGE } from "../lib/calc.ts";
-import { decodeComparison, encodeComparison, shareText } from "../lib/sharing.ts";
+import { bandLabel, decodeComparison, encodeComparison, hoursToBand, shareText } from "../lib/sharing.ts";
 
 test("computeRealCost: basic hours", () => {
   const result = computeRealCost(100, { hourlyWage: 20, shiftHours: 8, dinnerCost: 25 });
@@ -204,4 +204,76 @@ test("sumHistory totals price and hours", () => {
   assert.equal(total.price, 30);
   assert.equal(total.hours, 3.5);
   assert.equal(total.count, 2);
+});
+
+test("hoursToBand boundaries", () => {
+  assert.equal(hoursToBand(0), undefined);
+  assert.equal(hoursToBand(-2), undefined);
+  assert.equal(hoursToBand(Number.NaN), undefined);
+  assert.equal(hoursToBand(0.5), "u1");
+  assert.equal(hoursToBand(0.999), "u1");
+  assert.equal(hoursToBand(1), "1-2");
+  assert.equal(hoursToBand(1.99), "1-2");
+  assert.equal(hoursToBand(2), "2-3");
+  assert.equal(hoursToBand(3), "3-5");
+  assert.equal(hoursToBand(4), "3-5");
+  assert.equal(hoursToBand(4.999), "3-5");
+  assert.equal(hoursToBand(5), "5-8");
+  assert.equal(hoursToBand(8), "8-13");
+  assert.equal(hoursToBand(13), "13-21");
+  assert.equal(hoursToBand(21), "21-34");
+  assert.equal(hoursToBand(33.9), "21-34");
+  assert.equal(hoursToBand(34), "34p");
+  assert.equal(hoursToBand(500), "34p");
+});
+
+test("bandLabel reads like a range, not an exact number", () => {
+  assert.equal(bandLabel("u1"), "under 1 hour");
+  assert.equal(bandLabel("3-5"), "about 3 to 5 hours");
+  assert.equal(bandLabel("34p"), "34 or more hours");
+  assert.equal(bandLabel("nope"), undefined);
+  assert.equal(bandLabel(undefined), undefined);
+});
+
+test("encode and decode roundtrip the band only", () => {
+  const url = encodeComparison(
+    "https://realcost.app",
+    { price: 80 },
+    { shareId: "abc123xyz0", band: hoursToBand(4) }
+  );
+  const parsed = new URL(url);
+  assert.equal(parsed.searchParams.get("b"), "3-5");
+  assert.equal(parsed.searchParams.has("h"), false);
+  assert.equal(parsed.searchParams.has("wage"), false);
+  const decoded = decodeComparison(parsed.searchParams);
+  assert.ok(decoded);
+  assert.equal(decoded.price, 80);
+  assert.equal(decoded.band, "3-5");
+  assert.equal("hours" in decoded, false);
+});
+
+test("decodeComparison ignores an invalid band", () => {
+  for (const bad of ["b=4", "b=4.0", "b=exact", "b=", "b=3-6", "b=0-100"]) {
+    const decoded = decodeComparison(new URLSearchParams(`p=80&${bad}`));
+    assert.ok(decoded, bad);
+    assert.equal(decoded.band, undefined, bad);
+  }
+});
+
+test("reply links carry the recipient band", () => {
+  const url = encodeComparison(
+    "https://realcost.app",
+    { price: 80 },
+    { shareId: "abc123xyz0", isReply: true, band: hoursToBand(6.5) }
+  );
+  const decoded = decodeComparison(new URL(url).searchParams);
+  assert.ok(decoded);
+  assert.equal(decoded.isReply, true);
+  assert.equal(decoded.band, "5-8");
+});
+
+test("shareText can mention the band without exact hours", () => {
+  const text = shareText("$80", { bandLabel: bandLabel("3-5") });
+  assert.match(text, /about 3 to 5 hours/);
+  assert.doesNotMatch(text, /4h/);
 });

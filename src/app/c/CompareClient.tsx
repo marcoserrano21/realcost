@@ -12,9 +12,9 @@ import {
 } from "@/lib/calc";
 import { clampWage } from "@/lib/limits";
 import { addComparisonEntry, applyShareReaction, setName } from "@/lib/storage";
-import { useComparisonLog, usePersonalization } from "@/lib/useLocalData";
+import { useComparisonLog, usePersonalization, useUnits } from "@/lib/useLocalData";
 import { getCompareIntroCopy, getCompareRevealCopy } from "@/lib/copy";
-import { decodeComparison, encodeComparison, shareText } from "@/lib/sharing";
+import { bandLabel, decodeComparison, encodeComparison, hoursToBand, shareText } from "@/lib/sharing";
 import { track } from "@/lib/analytics";
 import { sanitizeDecimalInput } from "@/lib/numericInput";
 import { triggerHaptic } from "@/lib/haptics";
@@ -28,6 +28,8 @@ export default function CompareClient() {
   const params = useSearchParams();
   const decoded = decodeComparison(params);
   const price = decoded?.price ?? 0;
+  const senderBand = decoded?.band;
+  const senderBandLabel = bandLabel(senderBand);
   const shareId = decoded?.shareId;
   const isReply = Boolean(decoded?.isReply);
   const [wage, setWage] = useState("");
@@ -37,6 +39,15 @@ export default function CompareClient() {
   const [reacted, setReacted] = useState(false);
   const tone = usePersonalization().tone;
   const comparisons = useComparisonLog();
+  const storedUnits = useUnits();
+
+  // Prefill a returning visitor's saved rate. Read-only: revealing here
+  // never writes back to the device owner's units.
+  useEffect(() => {
+    if (storedUnits && storedUnits.hourlyWage > 0) {
+      setWage((current) => (current ? current : String(storedUnits.hourlyWage)));
+    }
+  }, [storedUnits]);
 
   useEffect(() => {
     const current = new URL(window.location.href);
@@ -52,9 +63,9 @@ export default function CompareClient() {
 
   useEffect(() => {
     if (!isReply || !shareId) return;
-    const updated = applyShareReaction(shareId);
+    const updated = applyShareReaction(shareId, undefined, senderBand);
     if (updated) track("reaction_received");
-  }, [isReply, shareId]);
+  }, [isReply, shareId, senderBand]);
 
   const reactionFound =
     comparisons != null &&
@@ -64,7 +75,7 @@ export default function CompareClient() {
     : comparisons == null
       ? null
       : reactionFound
-        ? `Your friend checked what ${formatMoney(price)} costs them.`
+        ? `Your friend checked what ${formatMoney(price)} costs them.${senderBandLabel ? ` They said ${senderBandLabel}.` : ""}`
         : "Reaction noted on this device when the original share exists here.";
 
   const wageNum = parseFloat(wage);
@@ -88,6 +99,7 @@ export default function CompareClient() {
       hours: myResult.hours,
       role: "received",
       myRate: safeWage,
+      peerBand: senderBand,
       shareId,
       timestamp,
     });
@@ -98,8 +110,9 @@ export default function CompareClient() {
 
   const handleReact = async () => {
     if (!myResult || !shareId) return;
-    const shareUrl = encodeComparison(window.location.origin, { price }, { shareId, isReply: true });
-    const text = shareText(formatMoney(price), { isReply: true });
+    const band = hoursToBand(myResult.hours);
+    const shareUrl = encodeComparison(window.location.origin, { price }, { shareId, isReply: true, band });
+    const text = shareText(formatMoney(price), { isReply: true, bandLabel: bandLabel(band) });
     track("reaction_sent");
     if (navigator.share) {
       try {
@@ -121,8 +134,9 @@ export default function CompareClient() {
   const handleShareMine = async (asChallenge = false) => {
     if (!myResult) return;
     track("share_started", { source: "recipient", challenge: asChallenge });
-    const shareUrl = encodeComparison(window.location.origin, { price });
-    const text = shareText(formatMoney(price), { challenge: asChallenge });
+    const band = hoursToBand(myResult.hours);
+    const shareUrl = encodeComparison(window.location.origin, { price }, { band });
+    const text = shareText(formatMoney(price), { challenge: asChallenge, bandLabel: bandLabel(band) });
 
     if (navigator.share) {
       try {
@@ -151,6 +165,9 @@ export default function CompareClient() {
         <p className="text-[var(--subtle)] text-sm text-center max-w-xs">
           This link looks broken. Ask them to resend it.
         </p>
+        <Link href="/" className="primary-action pressable">
+          Try your own price
+        </Link>
       </main>
     );
   }
@@ -180,6 +197,11 @@ export default function CompareClient() {
         <div className="flex flex-col items-center gap-2 text-center max-w-sm">
           <p className="compare-ritual-price tabular-nums">{formatMoney(price)}</p>
           <p className="text-[var(--muted)] text-sm">What does this cost in hours of your life?</p>
+          {senderBandLabel ? (
+            <p className="text-[var(--foreground)] text-sm font-medium">
+              It cost them {senderBandLabel}.
+            </p>
+          ) : null}
           {!revealed ? (
             <>
               <p className="text-[var(--subtle)] text-xs tabular-nums">
@@ -209,7 +231,7 @@ export default function CompareClient() {
               <span>/ hr</span>
             </div>
             <p className="text-[var(--subtle)] text-xs text-center" style={{ margin: 0 }}>
-              Enter your rate to personalize. Wage stays on this device — never in the link.
+              Enter your rate to personalize. Your wage stays on this device, never in the link. Links only carry a price and an hours range.
             </p>
             <button type="button" disabled={!canReveal} onClick={() => handleReveal(Date.now())} className="primary-action pressable w-full">
               See my hours
@@ -221,27 +243,26 @@ export default function CompareClient() {
               <div className="compare-ritual-reveal w-full flex flex-col items-center gap-3">
                 <HoursOdometer hours={myResult.hours} />
                 <LifeSpanGloss hours={myResult.hours} />
+                {senderBandLabel ? (
+                  <p className="text-[var(--foreground)] text-sm text-center font-medium">
+                    Them: {senderBandLabel} · You: {formatHours(myResult.hours)}
+                  </p>
+                ) : null}
                 <p className="text-[var(--muted)] text-sm text-center max-w-xs">{getCompareRevealCopy(tone)}</p>
+                <p className="text-[var(--subtle)] text-xs text-center" style={{ margin: 0 }}>
+                  Based on your take-home hourly rate. Actual hours and income can vary.
+                </p>
               </div>
 
+              <button type="button" onClick={() => void handleShareMine(false)} className="primary-action pressable w-full">
+                <CopyConfirm label={copied && !reacted ? "Link copied" : "Share yours"} labels={["Share yours", "Link copied"]} />
+              </button>
+
               {shareId ? (
-                <button type="button" onClick={() => void handleReact()} className="primary-action pressable w-full">
+                <button type="button" onClick={() => void handleReact()} className="secondary-action pressable w-full">
                   <CopyConfirm
                     label={reacted ? (copied ? "Copied" : "Sent") : "Tell them I checked"}
                     labels={["Tell them I checked", "Copied", "Sent"]}
-                  />
-                </button>
-              ) : (
-                <button type="button" onClick={() => void handleShareMine(false)} className="primary-action pressable w-full">
-                  <CopyConfirm label={copied ? "Link copied" : "Send this back"} labels={["Send this back", "Link copied"]} />
-                </button>
-              )}
-
-              {shareId ? (
-                <button type="button" onClick={() => void handleShareMine(true)} className="link-action">
-                  <CopyConfirm
-                    label={copied && !reacted ? "Link copied" : "Or share a new challenge"}
-                    labels={["Or share a new challenge", "Link copied"]}
                   />
                 </button>
               ) : null}
