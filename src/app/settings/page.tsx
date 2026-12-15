@@ -167,7 +167,7 @@ function SettingsForm({ seed }: { seed: Baseline }) {
         </SettingsSection>
 
         <SettingsSection title="How sharing works">
-          <p className="settings-inline-note">A link carries the price and an hours range, like about 3 to 5 hours. Never your wage or exact hours. Your friend works out their own number on their device. A reply only updates your Shared list when you open their reply link on this device. Nothing syncs to a server.</p>
+          <p className="settings-inline-note">A link carries the price and an hours range, like about 3 to 5 hours. Never your wage or exact hours. Your friend works out their own number on their device. A reply only updates your Shared list when you open their reply link on this device. Your wage and history do not sync to a server; limited product-usage events are sent to RealCost&apos;s first-party analytics endpoint and exclude wages, names, and purchase amounts.</p>
         </SettingsSection>
 
         <SettingsSection title="Voice">

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalShell title="Privacy Notice">
-      <p className="legal-meta">Effective date: September 18, 2026 · Last updated: September 18, 2026</p>
+      <p className="legal-meta">Effective date: September 18, 2026 · Last updated: December 15, 2026</p>
 
       <h2>1. Who we are and scope</h2>
       <p>
@@ -26,9 +26,16 @@ export default function PrivacyPage() {
       <ul>
         <li>Your take-home rate, name, decisions, and history are stored in your browser on your device by default.</li>
         <li>Wage is never placed in a share URL, share image, or analytics event.</li>
-        <li>Share links include the price only. Hours stay on each device.</li>
-        <li>A share never includes both a price and hours, because that pair reveals an approximate rate.</li>
-        <li>Privacy-safe funnel analytics record allowlisted events without wages, rates, emails, names, or numbers.</li>
+        <li>Your wage, exact hours, and personal decision history remain on your device.</li>
+        <li>
+          When you share a comparison, the link includes the purchase price and an approximate range of the
+          sender&apos;s work hours (for example, about 3 to 5 hours). That pair can imply a broad hourly-pay range,
+          but the link does not contain the exact wage or exact hours.
+        </li>
+        <li>
+          RealCost also sends limited product-usage events to its first-party analytics endpoint to understand
+          feature usage. These events are designed to exclude wages, names, and purchase amounts.
+        </li>
       </ul>
 
       <h2>3. Information stored on your device</h2>
@@ -60,21 +67,27 @@ export default function PrivacyPage() {
 
       <h2>5. Sharing and screenshots</h2>
       <p>
-        Comparison links include the price only. Recipients enter their own rate and see their own hours. Your hours
-        and approximate wage stay off the link.
+        Comparison links include the purchase price and an approximate range of the sender&apos;s work hours, such as
+        about 3 to 5 hours. For example, an $80 price with a 3 to 5 hour range implies a broad take-home rate of
+        roughly $16 to $27 per hour. The link never contains the sender&apos;s exact wage or exact hours, and
+        recipients enter their own rate on their own device to see their own result. Only share a comparison if you
+        are comfortable revealing that broad range.
       </p>
       <p>
-        Share images follow the same rule. A price poster does not include hours. An hours-kept poster does not include
-        a dollar amount. Screenshots of the calculator itself can still show hours, because that screen is on your device.
-        You control what you publish.
+        Share images can show an hours result, and a comparison link carries the price plus an hours range, so
+        publishing both together can imply a broad pay range. Screenshots of the calculator itself can show exact
+        hours, because that screen is on your device. You control what you publish.
       </p>
 
       <h2>6. Analytics</h2>
       <p>
-        The App may record product funnel events (for example that a calculation or share happened) and may flush them
-        to a first-party analytics endpoint. Events are designed to exclude wages, rates, emails, names, and precise
-        purchase notes. Analytics help us understand whether features work; they are not used to sell advertising
-        profiles in the MVP.
+        The App sends limited product-usage events (for example that a calculation, share, or comparison happened,
+        with a timestamp and a small set of allowlisted labels such as share method) to a first-party analytics
+        endpoint by default. The request reaches our server, which sanitizes the fields against an allowlist. The
+        current endpoint does not write events to an application database or forward them to an analytics provider.
+        Events are designed to exclude wages, exact hours, names, emails, and purchase amounts, and they are not used
+        to sell advertising profiles. This is different from syncing your wage or decision history: that personal
+        data is not sent to the server.
       </p>
 
       <h2>7. Cookies and similar technologies</h2>
@@ -127,7 +140,7 @@ export default function PrivacyPage() {
 
       <h2>13. Your choices and rights</h2>
       <ul>
-        <li>Keep share mode Private (recommended)</li>
+        <li>Choose whether to share a comparison, knowing the link reveals a broad hours range</li>
         <li>Change theme and motion preferences</li>
         <li>Edit or clear decision and comparison history on device</li>
         <li>Reset RealCost to wipe local App data</li>
@@ -135,7 +148,7 @@ export default function PrivacyPage() {
       </ul>
       <p>
         Depending on your location, you may have rights to access, correct, delete, restrict, or port information, or
-        to object to certain processing. Because most personal calculation data never leaves your device, many requests
+        to object to certain processing. Because your wage, exact hours, and decision history stay on your device, many requests
         are fulfilled by using in-App controls or clearing local storage. For server-side logs or analytics we control,
         contact us and we will respond as required by law.
       </p>
