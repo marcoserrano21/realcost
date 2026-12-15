@@ -40,7 +40,7 @@ This timeline sequences work by **risk reduction**: magic first, distribution se
 | Price → hours calculator | `computeRealCost()` |
 | Wage + units setup | `UnitsSetup.tsx`, `storage.ts` |
 | Decision logging | Bought / Thinking / Skipped → `realcost:log` |
-| Share URL | Private `p` (+`s`); Exact adds `h`; never wage/name |
+| Share URL | Original Phase 0 implementation (superseded): Private `p` (+`s`); Exact added `h`. Current model is price + approximate hours range (`p` + `b`), never exact hours or wage |
 | Recipient route | `/c` with side-by-side / react |
 | Tab navigation | Home / **Shared** / History / Settings |
 

@@ -161,7 +161,7 @@ Shopping · Food · Subscriptions · Entertainment · Travel · Tech · Others
 | Share URL copy | Question-led, not app-download-led |
 | Five tones | Personalization without moral frames |
 | Shared tab rename | Honest inbox naming builds trust |
-| Private-by-default links | Privacy as brand, not fine print |
+| Range-limited sharing | Links reveal an approximate hours range, never exact wage; privacy as brand, not fine print |
 | No public profiles | Brand avoids social-network baggage |
 
 ---

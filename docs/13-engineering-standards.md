@@ -122,7 +122,7 @@ Non-negotiable for every interactive PR:
 
 | Module | Test file | Min cases |
 |--------|-----------|-----------|
-| `calc.ts` | `calc-sharing.test.ts` | Basic hours, edge wages, formatting, median benchmark |
+| `calc.ts` | `calc-sharing.test.ts` | Basic hours, edge wages, formatting, illustrative $22/hr reference |
 | `sharing.ts` | `calc-sharing.test.ts` | Encode URL shape, decode validation, no wage param |
 | `wageBuckets.ts` | `wage-buckets.test.ts` | Midpoints, custom null, formatting |
 | `shareVideoCore.ts` | `share-video.test.ts` | MIME pick, duration, reduced-motion gate |

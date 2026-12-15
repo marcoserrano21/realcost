@@ -24,7 +24,7 @@ Journeys must be short, reversible, and privacy-safe. Every extra step before th
 
 ```
 ┌─────────────┐     ┌──────────────┐     ┌─────────────┐     ┌──────────────┐
-│  Onboard    │ ──► │  Calculate   │ ──► │  Decide     │ ──► │  Share       │
+│  Onboard    │ ──► │  Calculate   │ ──► │  Share      │ ──► │  Decide      │
 │  (once)     │     │  (repeat)    │     │  (optional) │     │  (loop key)  │
 └─────────────┘     └──────────────┘     └─────────────┘     └──────┬───────┘
                                                                       │
@@ -113,8 +113,8 @@ User wants someone else to see what the price costs *them* — without exposing 
 ### Steps
 
 1. From result state, tap **Send this price** (or Save/share image / video; optional Post / Story format)
-2. `share_started` event (`privacy`, optional `challenge`)
-3. System builds URL via `encodeComparison()` using Settings privacy mode:
+2. `share_started` event (`source`, optional `challenge`)
+3. System builds URL via `encodeComparison()`; Settings explains the range disclosure (there is no privacy-mode toggle):
    - **Comparison:** `p` + `b` (hours range) + optional `s` — **never exact hours or wage**
 4. **Share card** preview — poster 4:5, story 9:16, or dual when challenge-complete
 5. Optional **Save / share video** — ~3.5s digit-reel WebM (MP4 when supported); reduced-motion falls back to PNG
@@ -233,8 +233,8 @@ User adjusts rate, look & feel, or sharing mode.
 | Valid price entered | `calculation_created` |
 | Category picked | `category_selected` |
 | Decision logged | `decision_bought` / `decision_skipped` / `decision_thinking` |
-| Share initiated | `share_started` (+ `privacy`, `challenge`) |
-| Share delivered | `share_completed` (+ `method`, `privacy`, `challenge`) |
+| Share initiated | `share_started` (+ `source`, `challenge`) |
+| Share delivered | `share_completed` (+ `method`, `challenge`) |
 | Share image | `share_image_started` / `share_image_completed` |
 | Share video | `share_video_started` / `share_video_completed` |
 | `/c` opened | `comparison_opened` |
