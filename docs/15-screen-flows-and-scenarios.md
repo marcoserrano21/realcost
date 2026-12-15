@@ -326,7 +326,7 @@ Historical. The welcome modal was removed; two-step onboarding goes straight to 
 **Primary:** Enter rate → **See my hours**; then **React** / **Send this back**  
 **Secondary:** Illustrative $22/hr reference teaser; adjust rate/name; Save dual card; Home link
 
-**Entry:** Shared URL (`p`, optional `h` / `s` / `reply`)  
+**Entry:** Shared URL (`p` + `b` hours range, optional `s` / `reply`)  
 **Exit:** React link; new share; Home; Shared (on reply landing)
 
 | State | Behavior |

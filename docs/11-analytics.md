@@ -8,7 +8,7 @@ Privacy-first event instrumentation for RealCost MVP hypothesis validation.
 
 RealCost must measure whether the **share loop closes** without collecting wages, names, or financial identifiers. Traditional analytics defaults (capture all properties, identify users) would violate the privacy invariant and erode user trust.
 
-The MVP needs a **swappable sink** — instrument now, connect PostHog/Plausible later — with zero wage leakage at call sites.
+The app uses a **swappable sink** with zero wage leakage at call sites. Current production sink is the first-party `/api/analytics` route; a PostHog/Plausible vendor integration remains a possible future step, separate from the existing endpoint.
 
 ---
 
@@ -16,7 +16,7 @@ The MVP needs a **swappable sink** — instrument now, connect PostHog/Plausible
 
 ### Local queue first
 
-Events are written to `localStorage` key `realcost:analytics_queue` (max 200 events, FIFO trim). In development, events also log to console. In production, queue awaits future flush to external vendor.
+Events are written to `localStorage` key `realcost:analytics_queue` (max 200 events, FIFO trim). In development, events also log to console. In production, the queue flushes to the first-party `/api/analytics` endpoint by default (via `sendBeacon` or `fetch`, unless `NEXT_PUBLIC_ANALYTICS_ENDPOINT` overrides it). The API route sanitizes allowlisted events and returns without persisting them in an application database or forwarding them to a vendor.
 
 ### Allowlist before store
 
@@ -68,7 +68,7 @@ Enables dev tools or future debug panels without coupling to vendor SDK.
 | `comparison_updated` | Shared note saved | `role` |
 | `recipient_calculation_completed` | Recipient enters rate and sees result | — |
 | `recipient_shared` | Recipient shares onward | `method` |
-| `reaction_sent` | Recipient sends a price-only reply | — |
+| `reaction_sent` | Recipient sends a reply carrying their approximate hours band | — |
 | `reaction_received` | Sender applies matching reaction | — |
 | `onboarding_completed` | Setup flow finished | `tone`, `focus` |
 | `decision_updated` | History decision edited | `choice` |
@@ -143,15 +143,11 @@ if (process.env.NODE_ENV !== 'production') {
 }
 ```
 
-### Production sink (future)
+### Production sink (current) and future vendor option
 
-Replace console sink with:
+Current: the queue flushes to the first-party `/api/analytics` route, which sanitizes allowlisted events and returns without persisting them. No vendor receives events today.
 
-```typescript
-// posthog.capture(event, props) — after verifying stripper
-```
-
-Call sites unchanged — only sink module edits.
+Future option: a PostHog/Plausible integration could replace that sink (for example `posthog.capture(event, props)`) after a fresh privacy review. Call sites would stay unchanged; only the sink module would change.
 
 ---
 
@@ -160,7 +156,7 @@ Call sites unchanged — only sink module edits.
 | Decision | Rationale |
 |----------|-----------|
 | No user IDs in MVP | No accounts = no stable identity |
-| Queue in localStorage | Matches zero-backend architecture |
+| Queue in localStorage | Matches local-first architecture; flushes to the first-party sink |
 | Allowlist plus deny-list | Allowlist stops new keys. Deny-list and numeric drop stop wages hidden under another name |
 | No price or hours in analytics | A number next to another number can recover wage |
 | Custom DOM event | Debuggability without vendor lock-in |
@@ -198,7 +194,7 @@ Analytics audited in `08-security-privacy.md`:
 | Flush queue to server on unload? | Requires backend — defer |
 | Sample rate in production? | Full capture OK at low volume initially |
 | Recipient events on sender device? | No — recipient events only fire on recipient device |
-| GDPR on analytics vendor | When sink added, use EU hosting + no PII contract |
+| GDPR on analytics vendor | If a vendor sink is ever added, use EU hosting + no PII contract; current first-party sink persists nothing |
 
 ---
 
@@ -219,4 +215,4 @@ Analytics audited in `08-security-privacy.md`:
 **Problem:** Measure viral loop without collecting income data.  
 **Solution:** Local queue + per-event allowlist + swappable sink.  
 **Funnel:** Calc → share → open → complete → re-share.  
-**Gate:** No vendor connection until stripper verified in QA.
+**Gate:** No vendor connection until stripper verified in QA. The current first-party endpoint is the production sink.

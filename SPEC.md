@@ -37,7 +37,7 @@ If that funnel is healthy (double digit percent through each step), the product 
 
 ## Stack
 
-Next.js (App Router) + TypeScript + Tailwind. Zero backend, zero database, localStorage only. Deploy target: Vercel free tier. $0/mo to run.
+Next.js (App Router) + TypeScript + Tailwind. No personal-data backend or database; personal state is localStorage only, with one first-party `/api/analytics` sink route for limited allowlisted usage events. Deploy target: Vercel free tier. $0/mo to run.
 
 ## Distribution plan (days 18-21 territory, not built yet)
 

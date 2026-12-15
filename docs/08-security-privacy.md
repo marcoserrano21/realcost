@@ -14,7 +14,7 @@ Security and privacy review for RealCost — a **local-first Next.js application
 
 ## Executive Summary
 
-RealCost's privacy model is **local-first by architecture**, not policy alone. The MVP intentionally avoids accounts, servers, and PII collection. Residual risk concentrates in:
+RealCost's privacy model is **local-first by architecture**, not policy alone. The product intentionally avoids accounts and a personal-data backend; the only server surface is the first-party analytics sink, which sanitizes allowlisted usage events and persists nothing. Residual risk concentrates in:
 
 1. **Client-side storage exposure** (XSS, shared devices, shoulder surfing)
 2. **Share URL information leakage** (a link that carries both price and hours recovers wage)
@@ -196,7 +196,7 @@ track(event, props) ──► allowlist + drop numbers/wage ──► localStora
 |--------|--------|-------|
 | **Financial advice** | Not applicable | Informational reframe tool; no recommendations |
 | **Banking / money transmission** | Not applicable | No payments |
-| **GDPR** | Low exposure | No server PII; EU users can clear all data locally |
+| **GDPR** | Low exposure | No personal-data backend; analytics sink persists nothing; EU users can clear all data locally |
 | **CCPA** | Low exposure | No sale of data; no collection beyond local device |
 | **COPPA** | Not targeted | Anti-persona: minors |
 | **SOC 2** | Not applicable | No enterprise B2B |

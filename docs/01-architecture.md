@@ -27,9 +27,9 @@ A traditional backend-first architecture would add latency, cost, and compliance
 
 ## Approach
 
-### Zero-backend MVP
+### No personal-data backend
 
-All persistent state lives in the browser. Sharing propagates via encoded URL query params on `/c`. The recipient's wage is entered locally — never transmitted through RealCost infrastructure (there is none for user data).
+All personal state lives in the browser; there is no personal-data backend or database. Sharing propagates via encoded URL query params on `/c`. The recipient's wage is entered locally and never transmitted. The one server surface is the first-party `/api/analytics` sink for limited allowlisted usage events.
 
 ### Domain-driven separation
 
