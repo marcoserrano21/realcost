@@ -1,5 +1,9 @@
 # QA Checklist
 
+> **Current model (December 15, 2026):** comparison links carry price plus an approximate sender hours range (`p` + `b`, for example about 3 to 5 hours), which can imply a broad pay range but never contains exact wage or exact hours. There are no Private/Exact modes. The $22 comparison reference is illustrative, not a sourced US median. Limited allowlisted usage events POST to the first-party `/api/analytics` endpoint by default; wage, exact hours, and history stay on device. Sections below have been updated to this model; older implementation plans are labeled historical.
+
+
+
 Pre-launch and regression checklist for RealCost MVP — organized by journey, platform, privacy, and build health.
 
 ---
@@ -72,11 +76,11 @@ Mark items `[x]` when verified. Note device/browser for share tests.
 - [ ] Hours-kept card shows hours only (no skipped dollars)
 - [ ] Native share sheet opens on supported mobile browsers
 - [ ] Clipboard fallback works when native share unavailable
-- [ ] Shared URL is `/c?p=…` (+ optional `&s=` and `&reply=1`). Never `h`
+- [ ] Shared URL is `/c?p=…&b=…` (price + hours range, + optional `&s=` and `&reply=1`). Never exact hours `h`, never wage
 - [ ] **Wage never appears in shared URL, text, poster, or OG** ⚠️ Critical
 - [ ] **Name (`n=`) never appears in shared URL** ⚠️ Critical
 - [ ] Legacy `h` and `n` are stripped from the address bar after open
-- [ ] Share text invites the other person and does not include hours
+- [ ] Share text invites the other person and states the hours range without exact hours or wage
 - [ ] Sent comparison appears in **Shared** tab (Waiting)
 - [ ] Native share abort does not show “copied” success
 - [ ] First successful share can show A2HS (if not dismissed / not standalone)
@@ -88,7 +92,8 @@ Mark items `[x]` when verified. Note device/browser for share tests.
 
 - [ ] Valid link opens comparison view; tab bar hidden
 - [ ] OG / page framing reads as a challenge, not a download pitch
-- [ ] Median benchmark teaser shows instantly before wage entry (local constant; no new URL param)
+- [ ] Illustrative $22/hr reference teaser shows instantly before wage entry, labeled illustrative (local constant; no new URL param)
+- [ ] Verdict claims a winner only outside the sender range; overlap (including 34+ and under-1h bands) reads "falls within their shared range"
 - [ ] Price-only links: recipient enters wage → own hours for that price
 - [ ] Legacy `h=` and `n=` ignored, then removed from the URL
 - [ ] Reply button reads “Tell them I checked” and the reply URL has no hours

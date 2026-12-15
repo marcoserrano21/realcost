@@ -1,5 +1,9 @@
 # Security & Privacy Audit
 
+> **Current model (December 15, 2026):** comparison links carry price plus an approximate sender hours range (`p` + `b`, for example about 3 to 5 hours), which can imply a broad pay range but never contains exact wage or exact hours. There are no Private/Exact modes. The $22 comparison reference is illustrative, not a sourced US median. Limited allowlisted usage events POST to the first-party `/api/analytics` endpoint by default; wage, exact hours, and history stay on device. Sections below have been updated to this model; older implementation plans are labeled historical.
+
+
+
 Pre-launch security and privacy review for RealCost MVP — a **client-only Next.js application** where sensitive financial context (hourly wage) never leaves the device in share or analytics payloads.
 
 **Audit date:** September 2026  
@@ -72,7 +76,7 @@ The product also encourages **sharing** — traditionally where privacy goes wro
 
 | Layer | Control | File |
 |-------|---------|------|
-| Share encoding | `p` (+`s`, +`reply`) only. Never hours, wage, or name | `sharing.ts` |
+| Share encoding | `p` + `b` hours range (+`s`, +`reply`). Never exact hours, wage, or name | `sharing.ts` |
 | Share decoding | No wage; legacy `h=` and `n=` ignored, then stripped from the URL | `sharing.ts`, `CompareClient.tsx` |
 | Analytics | Per-event allowlist. Numbers dropped. Values equal to the current wage dropped. Key deny-list kept | `analyticsProps.ts`, `analytics.ts`, `api/analytics/route.ts` |
 | Share card / poster | Hours only. The price stays on the link. No life-span gloss on the poster | `sharePosterContent.ts`, `ShareCard.tsx`, `shareImage.ts` |
@@ -87,7 +91,7 @@ Must be verified **before** public marketing URL goes live.
 
 | ID | Finding | Risk | Required state | Verification |
 |----|---------|------|----------------|--------------|
-| **C-01** | Wage in share URL | Income exposure via link forwarding, browser history, referrer logs | **Pass** — `encodeComparison()` never sets wage or hours. Price alone cannot be divided back into a wage | QA: inspect shared URL; `wage-leak.test.ts` |
+| **C-01** | Wage in share URL | Income exposure via link forwarding, browser history, referrer logs | **Pass** — `encodeComparison()` never sets wage or exact hours. Price plus range implies only a broad pay range, disclosed in the Privacy Notice | QA: inspect shared URL; `wage-leak.test.ts` |
 | **C-02** | Wage in analytics events | Third-party sink re-identification | **Pass** — allowlist in `track()` and the API route. Numbers and wage-equal values are dropped | DevTools: confirm no wage in queue payload |
 | **C-03** | Wage in OG/social metadata | Crawlers cache sensitive context | **Pass** — OG title and description are static and contain no digits | Fetch OG tags; `compare-og.test.ts` |
 | **C-04** | Unvalidated `/c` params crash or XSS | Broken UX or injection via query string | **Pass** — `decodeComparison()` returns null; React text binding | QA broken link; fuzz `p`/`h` values |
@@ -104,7 +108,7 @@ Shared URL contains:
 
 **Not in URLs:** wage, hours, display name. Legacy `h=` and `n=` are ignored by `decodeComparison` and removed with `router.replace`.
 
-**Residual:** a link carries the price and no hours. A poster carries the hours and no price. Neither artifact shows both, so a wage cannot be recovered from one of them.
+**Residual:** a link carries price plus an approximate hours range, implying a broad pay range (for example $80 at about 3 to 5 hours implies roughly $16 to $27/hr). Exact wage cannot be recovered from the range.
 
 **Not accepted:** Encoding wage, or encoding any pair that divides back to wage.
 
@@ -163,7 +167,7 @@ computeRealCost(price, units)
                 │
                 ▼
            URL: /c?p=&s=   or   /c?p=&s=&reply=1
-                │                    ◄── wage NOT in URL; hours NOT in URL; name NOT in URL
+                │                    ◄── wage NOT in URL; exact hours NOT in URL (range only); name NOT in URL
                 ▼
            Recipient enters OWN wage locally
                 │
@@ -196,7 +200,7 @@ track(event, props) ──► allowlist + drop numbers/wage ──► localStora
 
 | Vendor | Data shared | Risk |
 |--------|-------------|------|
-| **Vercel** | Request logs (URLs may contain `p`, `s`, `reply`) | Medium — access logs see the price, not hours or wage |
+| **Vercel** | Request logs (URLs may contain `p`, `s`, `reply`) | Medium — access logs see price and hours range, not exact hours or wage |
 | **Google Fonts (if CDN)** | IP, referrer | Low — no user content |
 | **Future analytics** | Stripped events only | Low if stripper maintained |
 
@@ -251,7 +255,7 @@ No user notification list exists (no emails collected).
 
 | Question | Options |
 |----------|---------|
-| Is `p/h` inference acceptable? | No. Links and posters never carry both |
+| Is range inference acceptable? | Broad range only, disclosed up front. Exact `p/h` inference is not acceptable and exact hours never enter links |
 | Remove `n=` from URLs entirely? | **Done** — decoder ignores; do not re-encode |
 | Encrypt localStorage? | Overkill for MVP; Web Crypto if sync added |
 | Server-side comparison links? | Would enable tracking but increases PII custody — defer |
@@ -267,4 +271,4 @@ No user notification list exists (no emails collected).
 | **Hardening** | 8 | Schedule post-launch |
 | **Success-enablers** | 8 | Maintain |
 
-**Auditor recommendation:** **Proceed to public hypothesis launch** when Critical checklist is green and share flow copy communicates URL visibility (price, hours, optional name).
+**Auditor recommendation:** **Proceed to public hypothesis launch** when Critical checklist is green and share flow copy communicates URL visibility (price plus hours range, never exact wage).

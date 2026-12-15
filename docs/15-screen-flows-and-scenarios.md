@@ -1,5 +1,9 @@
 # Screen Flows & Scenarios
 
+> **Current model (December 15, 2026):** comparison links carry price plus an approximate sender hours range (`p` + `b`, for example about 3 to 5 hours), which can imply a broad pay range but never contains exact wage or exact hours. There are no Private/Exact modes. The $22 comparison reference is illustrative, not a sourced US median. Limited allowlisted usage events POST to the first-party `/api/analytics` endpoint by default; wage, exact hours, and history stay on device. Sections below have been updated to this model; older implementation plans are labeled historical.
+
+
+
 Screen-centric map of RealCost — every route and overlay, what it’s for, how people get in and out, what can go wrong, and where to improve next.
 
 **Companion to:** [05 — User Journeys](./05-user-journeys.md) (narrative end-to-end paths).  
@@ -13,7 +17,7 @@ Screen-centric map of RealCost — every route and overlay, what it’s for, how
 
 ## Context / Problem
 
-RealCost wins in **moments**, not daily dashboards. Drop-offs hide in empty states, secondary CTAs, and edge paths (`/c` wage entry, Exact mode, Shared inbox discovery).
+RealCost wins in **moments**, not daily dashboards. Drop-offs hide in empty states, secondary CTAs, and edge paths (`/c` wage entry, banded comparison, Shared inbox discovery).
 
 End-to-end journeys in `05` answer *what loop are we proving?* This doc answers *what happens on each screen, in which state, and what should we fix first?*
 
@@ -182,7 +186,7 @@ flowchart TB
 
 **Scenarios**
 
-- **Happy:** `$150` → ~hours → Food → Skipped → sheet → Send (Private link)
+- **Happy:** `$150` → ~hours → Food → Skipped → sheet → Send (comparison link)
 - **Alternate:** Calc only, never decide — still can share (hypothesis-friendly)
 - **Alternate:** Meaningful Skipped (≥1h) arms A2HS peak
 - **Failure:** Absurd paste → clamped / compact format, no Infinity
@@ -316,7 +320,7 @@ flowchart TB
 **Job:** Adjust local rate, voice, look, and share privacy without leaving the device trust model.
 
 **Primary:** Save dirty changes (rate, name, focus, tone, units)  
-**Secondary:** Private ↔ Exact (confirm); theme/motion; reset onboarding; clear all; legal links
+**Secondary:** sharing explanation (price + hours range); theme/motion; reset onboarding; clear all; legal links
 
 **Entry:** TabBar Settings  
 **Exit:** Home; legal pages; reset → onboarding
@@ -325,7 +329,7 @@ flowchart TB
 |-------|----------|
 | Clean | Save disabled |
 | Dirty | Save enabled when wage valid |
-| Exact confirm | Dialog explains `p÷h` rate leak risk |
+| Range disclosure | Copy explains the broad pay-range implication |
 | Reset | Clears setup; **preserves** log + comparisons |
 | Clear all | Wipes product data after confirm |
 
@@ -333,17 +337,17 @@ flowchart TB
 
 - **Happy:** Bucket midpoint → Settings exact `$23.40` → Save
 - **Happy:** Switch tone to Deadpan → next DecisionSheet matches
-- **Alternate:** Exact mode + confirm → shares include `h`
+- **Alternate:** none; shares always include price + hours range (`p` + `b`)
 - **Failure:** Wage cleared → cannot save
-- **Failure:** Accidental Exact — confirm dialog is the safety rail
+- **Failure:** Sharing without understanding the range implication — copy is the safety rail
 
-**Analytics:** none required on save (local); avoid logging Exact as wage
+**Analytics:** none required on save (local); avoid logging range as wage
 
 **Friction → improve**
 
 | Friction | Opportunity |
 |----------|-------------|
-| Exact risk abstract | Show example: “$150 at 6h ≈ $25/hr visible to anyone with the link” |
+| Range risk abstract | Show example: “$80 at about 3 to 5 hours implies roughly $16 to $27/hr” |
 | Reset vs clear all | Stronger labeling: “Redo setup” vs “Erase everything” |
 | Tone buried in accordion | Preview one sample line per tone on select |
 
@@ -354,7 +358,7 @@ flowchart TB
 **Job:** Let a recipient see what the shared price costs *them* — and optionally react/share back.
 
 **Primary:** Enter rate → **See my hours**; then **React** / **Send this back**  
-**Secondary:** Median benchmark teaser; adjust rate/name; Save dual card; Home link
+**Secondary:** Illustrative $22/hr reference teaser; adjust rate/name; Save dual card; Home link
 
 **Entry:** Shared URL (`p`, optional `h` / `s` / `reply`)  
 **Exit:** React link; new share; Home; Shared (on reply landing)
@@ -363,16 +367,15 @@ flowchart TB
 |-------|----------|
 | Invalid `p` | Broken-link copy → ask resend |
 | Reply (`reply=1`) | Apply reaction on-device; banner → Open Shared |
-| Pre-reveal | Price + peer hours if Exact; **US median (~$22/hr) teaser**; wage field |
+| Pre-reveal | Price + sender hours range; **illustrative $22/hr reference teaser**; wage field |
 | Revealed | HoursOdometer + optional peer; react / share; ShareCard |
 | Reduced motion | Reels snap |
 
 **Scenarios**
 
-- **Happy (Private):** Open → see median teaser → enter rate → reveal → React
-- **Happy (Exact):** See their hours + enter own → side-by-side story
+- **Happy:** Open → see sender range + illustrative reference → enter rate → reveal verdict → React
 - **Alternate:** Share back without `s` → new challenge link
-- **Failure:** Bounce before wage — median teaser is the softener; still watch completion ratio
+- **Failure:** Bounce before wage — illustrative reference teaser is the softener; still watch completion ratio
 - **Failure:** Legacy `n=` in URL → stripped from address bar; ignored in decode
 
 **Analytics:** `comparison_opened`, `recipient_calculation_completed`, `recipient_shared`, `reaction_sent`, `reaction_received`
@@ -384,7 +387,7 @@ flowchart TB
 | Friction | Opportunity |
 |----------|-------------|
 | Wage field still cold | Wage range chips on `/c` (same midpoints; still local) |
-| Benchmark vs peer confusion | If Exact peer hours present, label benchmark as “US median (not them)” |
+| Benchmark vs peer confusion | Label the reference as “illustrative reference (not them)” |
 | React requires share sheet | Copy reaction link as default on desktop |
 | No TabBar | Footer: “Make your own RealCost” stronger |
 
@@ -392,7 +395,7 @@ flowchart TB
 
 ### 9. Legal (`/legal/privacy`, `/legal/terms`)
 
-**Job:** Trust documentation; explain Private vs Exact and localStorage.
+**Job:** Trust documentation; explain the hours-range model and localStorage.
 
 **Primary:** Read / navigate back  
 **Secondary:** Cross-links between privacy and terms
@@ -406,8 +409,8 @@ flowchart TB
 
 **Scenarios**
 
-- **Happy:** User checks Exact risk before enabling
-- **Failure:** Legal unread — Exact confirm must still carry the risk story
+- **Happy:** User checks the range disclosure before sharing
+- **Failure:** Legal unread — share copy must still carry the range story
 
 **Analytics:** none
 
@@ -415,7 +418,7 @@ flowchart TB
 
 | Friction | Opportunity |
 |----------|-------------|
-| Dense legal | In-app “What Private means” cheatsheet (3 bullets) before Exact toggle |
+| Dense legal | In-app “What sharing reveals” cheatsheet (3 bullets) before sending |
 
 ---
 
@@ -458,8 +461,8 @@ flowchart TB
 |------|---------|-------------------------|
 | First visit → first share | Onboard → Welcome → Home → Share | `onboarding_completed` → `share_completed` |
 | Calc-only share (no decide) | Home → Send | `share_started` without prior `decision_*` |
-| Private loop close | Home → `/c` → Reveal → React → Shared Seen | `comparison_opened` → `recipient_calculation_completed` → `reaction_sent` / `reaction_received` |
-| Exact dual unlock | Settings Exact → Share → `/c` → both hours → Shared dual | Dual card visible; no wage in URL |
+| Comparison loop close | Home → `/c` → Reveal → React → Shared Seen | `comparison_opened` → `recipient_calculation_completed` → `reaction_sent` / `reaction_received` |
+| Range dual unlock | Share → `/c` → range vs own hours → Shared dual | Verdict visible; no exact wage in URL |
 | Bucket → exact refine | Onboard bucket → Settings wage edit | Units persist; no schema change |
 | Skipped → hours kept → A2HS | Home Skipped → streak card → Install | `decision_skipped` → `a2hs_prompt_shown` (`peak: skipped`) |
 | Video share object | Home ShareCard → Save video | `share_video_completed` (or PNG fallback) |
@@ -477,8 +480,8 @@ Ranked by **hypothesis impact** (share loop) × **effort**. No invented KPIs —
 
 | # | Opportunity | Why | Watch |
 |---|-------------|-----|-------|
-| 1 | Wage range chips on `/c` | Same friction as onboarding; median teaser alone may not convert | `recipient_calculation_completed` / `comparison_opened` |
-| 2 | Stronger “not them / US median” label when Exact peer hours show | Avoid benchmark confusion | Qualitative + completion |
+| 1 | Wage range chips on `/c` | Same friction as onboarding; illustrative reference teaser alone may not convert | `recipient_calculation_completed` / `comparison_opened` |
+| 2 | Stronger “not them / illustrative reference” label when sender range shows | Avoid benchmark confusion | Qualitative + completion |
 | 3 | Optional name in onboarding | Faster door to first hours | Time-to-`calculation_created` (local observation) |
 
 ### Share object
@@ -501,8 +504,8 @@ Ranked by **hypothesis impact** (share loop) × **effort**. No invented KPIs —
 
 | # | Opportunity | Why | Watch |
 |---|-------------|-----|-------|
-| 10 | Exact confirm with numeric example | Concrete `p÷h` risk | Exact opt-in rate (low is OK) |
-| 11 | In-app Private cheatsheet | Don’t rely on legal alone | Exact misuse / support asks |
+| 10 | Range disclosure with numeric example | Concrete broad-range implication | Share completion rate |
+| 11 | In-app sharing cheatsheet | Don’t rely on legal alone | Disclosure confusion / support asks |
 
 ---
 
@@ -514,7 +517,7 @@ Ranked by **hypothesis impact** (share loop) × **effort**. No invented KPIs —
 | Video export battery / time | Is 3.5s record too slow mid-share? |
 | Five tones choice paralysis | Does Deadpan help share copy or dilute onboarding? |
 | Shared tab ignored | Is the hypothesis invisible if senders never return? |
-| Exact default pressure | Keep Private default forever unless data says otherwise. |
+| Exact-hours pressure | Keep range-only links unless data and a fresh privacy review say otherwise. |
 
 ---
 

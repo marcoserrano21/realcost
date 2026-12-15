@@ -1,5 +1,8 @@
 # Documentation History
 
+> **Historical document.** This records an earlier model (including Private/Exact sharing) and does not describe the current product. See SPEC.md and docs/README.md for the current banded-range model.
+
+
 Change log and source-of-truth hierarchy for RealCost project documentation.
 
 **Handoff note for reviewers (ChatGPT / Claude):** Read this file first for *what shipped and why*, then `00-product-vision.md` → `01-architecture.md` → `08-security-privacy.md` → current code under `src/`. Prefer code over docs when they diverge; call out drift.
@@ -91,7 +94,7 @@ Architecture, journeys, design system, QA, security, brand, phases, README updat
 | Param | Meaning | Safe? |
 |-------|---------|-------|
 | `p` | Price | Yes |
-| `h` | Hours (Exact mode or reaction reply) | Exact can imply wage ≈ p÷h — user opt-in |
+| `h` | Hours (banded comparison or reaction reply) | Exact can imply wage ≈ p÷h — user opt-in |
 | `s` | Share id | Yes (opaque) |
 | `reply=1` | Reaction payload for original sharer | Hours only; no wage |
 
@@ -174,7 +177,7 @@ Every doc should trace back to this question.
 Please evaluate and give concrete feedback on:
 
 1. **Hypothesis fit** — Do streak / A2HS / image share / challenge dual strengthen the compare loop, or distract?
-2. **Privacy** — Is `reply` hours + Exact mode messaging clear enough? Any wage-leak path we missed?
+2. **Privacy** — Is `reply` hours + banded comparison messaging clear enough? Any wage-leak path we missed?
 3. **Retention honesty** — Streak and hours kept are local-only; does UX overclaim “social” reactions?
 4. **UX density** — Shared compact cards; Home streak placement; peak install timing.
 5. **Ship readiness** — Gaps before broader marketing (OG image asset, real analytics sink, CSP).

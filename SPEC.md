@@ -1,5 +1,9 @@
 # RealCost — locked spec (v1)
 
+> **Current model (December 15, 2026):** comparison links carry price plus an approximate sender hours range (`p` + `b`, for example about 3 to 5 hours), which can imply a broad pay range but never contains exact wage or exact hours. There are no Private/Exact modes. The $22 comparison reference is illustrative, not a sourced US median. Limited allowlisted usage events POST to the first-party `/api/analytics` endpoint by default; wage, exact hours, and history stay on device. Sections below have been updated to this model; older implementation plans are labeled historical.
+
+
+
 Converged on with Claude + ChatGPT cross-review, September 2026. This is the scope that shipped in the attached MVP. Anything not listed here is deliberately deferred.
 
 ## One-liner
@@ -10,13 +14,13 @@ Turns a price into what it actually costs you: hours of your work, shifts, dinne
 
 The "price to hours" mechanic itself is common (SpendYourHours, WorthIt, Work Worth, Price to Hours, several Chrome extensions). Most have near-zero traction. That's not a threat, it confirms the itch is real and nobody's cracked distribution. "Personal units" and a voice/personality are also not differentiators anymore, WorthIt already does both.
 
-**The one thing nobody's shipped: person-to-person comparison.** "Same price, different life." That's the actual bet this MVP tests.
+**The strongest differentiation hypothesis (not a proven first-to-market claim): person-to-person comparison.** "Same price, different life." That's the actual bet this MVP tests.
 
 ## What's built (v1, in this zip)
 
-1. **Home screen** — one input, one number. Enter a price, see hours/shifts/dinners. First run asks for hourly take-home wage (stored in `localStorage`, never sent anywhere, no backend at all).
+1. **Home screen** — one input, one number. Enter a price, see hours/shifts/dinners. First run is two steps: value preview, then hourly take-home wage (stored in `localStorage`, not synced to a server).
 2. **Bought it / Skipped it / Still thinking** — three buttons, logged locally. Surfaces a one-line weekly summary ("you skipped 3 things this week, that's 6.2h reclaimed").
-3. **Same Price, Different Life** (`/c` route) — the actual experiment. Sharing a result encodes price + your hours (not your wage) into the URL. Whoever opens it sees "X says this cost them Y hours, what does it cost you," enters their own wage locally, and sees a side-by-side. They can then generate and share their own link the same way. No accounts, no server, the URL is the entire backend.
+3. **Same Price, Different Life** (`/c` route) — the actual experiment. Sharing a result encodes price + an approximate hours range (not exact hours, not your wage) into the URL. Whoever opens it sees "It cost them about 3 to 5 hours. What does it cost you?", enters their own wage locally, and sees a side-by-side with a careful verdict (more life, less life, or within their shared range). They can then generate and share their own link the same way. No accounts and no personal-data backend; the URL carries the comparison, and limited allowlisted usage events POST to a first-party analytics endpoint that does not persist them.
 
 ## What's deliberately NOT built yet
 

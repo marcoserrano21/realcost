@@ -1,5 +1,8 @@
 # RealCost — Thrive in 2026 Design Spec
 
+> **Historical document.** This records an earlier model (including Private/Exact sharing) and does not describe the current product. See SPEC.md and docs/README.md for the current banded-range model.
+
+
 **Date:** 2026-09-20  
 **Status:** Implemented in product (2026-09-21) — see `docs/10-documentation-history.md`  
 **Live:** https://realcost-xi.vercel.app/  

@@ -1,5 +1,9 @@
 # RealCost — Product Vision
 
+> **Current model (December 15, 2026):** comparison links carry price plus an approximate sender hours range (`p` + `b`, for example about 3 to 5 hours), which can imply a broad pay range but never contains exact wage or exact hours. There are no Private/Exact modes. The $22 comparison reference is illustrative, not a sourced US median. Limited allowlisted usage events POST to the first-party `/api/analytics` endpoint by default; wage, exact hours, and history stay on device. Sections below have been updated to this model; older implementation plans are labeled historical.
+
+
+
 **One-liner:** RealCost turns a price into what it actually costs you, then lets you ask: “What does it cost someone else?”
 
 **Thesis:** Same money. Different reality.
@@ -49,7 +53,7 @@ That pause is the product. Everything else (history, categories, tone settings, 
 | **Category first** | Optional “What is this for?” before logging; tap again to deselect |
 | **Decision moment** | One-tap Bought / Thinking / Skipped; accent colors match History icons; tone-aware sheet |
 | **Weekly streak + hours kept** | Paused hours this week, flame streak, and Skipped “hours kept” identity |
-| **Share** | **Private** (default): URL with price only · **Exact** (opt-in): price + hours · **never wage** |
+| **Share** | Price + approximate hours range (`p` + `b`) · **never exact wage or exact hours** |
 | **Share formats** | 4:5 poster, 9:16 story, dual challenge card when both sides have hours; Save/share PNG |
 | **Recipient flow** | Open `/c` as a challenge ritual; enter wage locally; compare; optional React hours back |
 | **Shared tab** | Local inbox: Waiting / Seen / Received (`/feed`); note + peer name; no price edit |
@@ -70,7 +74,7 @@ RealCost does not tell users what to buy. It reframes the number so the user can
 
 ### Privacy as a feature, not a footnote
 
-Wage stays on-device. **Private** share URLs encode price (and optional opaque share id) only. **Exact** mode adds hours after confirm — enough for comparison, with clear risk that `price ÷ hours` approximates rate. Analytics strips wage, rate, name, and email-like keys before queueing events. Display name never goes in the URL.
+Wage and exact hours stay on-device. Share URLs encode price plus an approximate hours range (and optional opaque share id), which implies a broad pay range but never the exact rate. Analytics strips wage, rate, name, and email-like keys before queueing events. Display name never goes in the URL.
 
 ### The share card is the network
 
@@ -91,7 +95,7 @@ Hours kept from Skipped decisions are a first-class shareable identity. History 
 | **URL as share transport** | No server needed; comparison works even if recipient never installs anything beyond opening a link |
 | **Four-tab navigation** | Home / **Shared** / History / Settings — peers, not hierarchy |
 | **Shared tab (not “Feed”)** | Local inbox of sent/received comparisons and reactions — not a social network |
-| **Private-by-default sharing** | Exact hours-in-link is opt-in with confirm |
+| **Range-only sharing** | Links carry an hours range, never exact hours or wage, with the broad pay-range implication stated up front |
 | **Thrive craft before depth** | Card formats, `/c` ritual, hours kept, haptics, peak install — then distribution experiments |
 
 ---

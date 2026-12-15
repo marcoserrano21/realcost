@@ -281,7 +281,8 @@ test("shareText can mention the band without exact hours", () => {
 test("compareVerdict only claims a winner outside the band", () => {
   assert.equal(compareVerdict("3-5", 6), "This costs you more life than it costs them.");
   assert.equal(compareVerdict("3-5", 2), "This costs you less life than it costs them.");
-  assert.equal(compareVerdict("3-5", 4), "About the same slice of life for both of you.");
+  assert.equal(compareVerdict("3-5", 4), "Your result falls within their shared range. The exact comparison stays private.");
   assert.equal(compareVerdict(undefined, 4), undefined);
-  assert.equal(compareVerdict("34p", 40), "About the same slice of life for both of you.");
+  assert.equal(compareVerdict("34p", 50), "Your result falls within their shared range. The exact comparison stays private.");
+  assert.equal(compareVerdict("u1", 0.5), "Your result falls within their shared range. The exact comparison stays private.");
 });
