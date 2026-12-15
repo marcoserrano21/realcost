@@ -244,7 +244,7 @@ Patio set shows **25h** for Alex. Spouse opens link — different job, different
 | Five tone options | Priya (Gently), Jordan (Straight up), Devon (Hyped), Alex (Curious), meme-native peers (Deadpan) |
 | Share card screenshot-ready | Maya, Devon, Priya |
 | Share video reel export | Devon (Stories/Reels), Maya |
-| `/c` median teaser before wage | Jordan, Alex — reduce cold-start bounce |
+| `/c` illustrative reference teaser before wage | Jordan, Alex — reduce cold-start bounce |
 | localStorage-only privacy story | All |
 
 ---

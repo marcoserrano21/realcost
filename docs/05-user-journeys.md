@@ -1,5 +1,9 @@
 # User Journeys & Flows
 
+> **Current model (December 15, 2026):** comparison links carry price plus an approximate sender hours range (`p` + `b`, for example about 3 to 5 hours), which can imply a broad pay range but never contains exact wage or exact hours. There are no Private/Exact modes. The $22 comparison reference is illustrative, not a sourced US median. Limited allowlisted usage events POST to the first-party `/api/analytics` endpoint by default; wage, exact hours, and history stay on device. Sections below have been updated to this model; older implementation plans are labeled historical.
+
+
+
 End-to-end paths through RealCost — from first visit to closed comparison loop. Use these for UX reviews, QA scenarios, and portfolio walkthroughs.
 
 **For screen-level states, scenarios, and a prioritized friction backlog → [15 — Screen Flows & Scenarios](./15-screen-flows-and-scenarios.md).**
@@ -40,9 +44,9 @@ New user arrives with no `localStorage` state. Goal: first **price → hours** r
 
 ### Steps
 
-1. **Landing** — 3-step `UnitsSetup` (intro + live preview → wage range buckets or exact rate → name/focus/tone)
-2. **Home** — price input auto-focused; `WelcomeModal` once after setup
-3. User enters price → **staggered reveal**: hours (+ life-span gloss if ≥24h) → category → decisions → ShareCard → Send
+1. **Landing** — 2-step onboarding (value preview → take-home wage entry; no name/focus/tone gate)
+2. **Home** — price input with preset chips ($15 lunch, $80 shoes, $250 concert, $1,200 rent)
+3. User enters price → **staggered reveal**: hours → Send / Challenge → category → decisions → ShareCard
 4. Optional category → Bought / Thinking / Skipped (one-shot lock on Home; haptic on commit)
 5. `onboarding_completed` / `calculation_created` analytics as applicable
 
@@ -113,8 +117,7 @@ User wants someone else to see what the price costs *them* — without exposing 
 1. From result state, tap **Send this price** (or Save/share image / video; optional Post / Story format)
 2. `share_started` event (`privacy`, optional `challenge`)
 3. System builds URL via `encodeComparison()` using Settings privacy mode:
-   - **Private (default):** `p` (+ optional `s`) — **no `h`**
-   - **Exact:** `p` + `h` (+ optional `s`) — hours in link
+   - **Comparison:** `p` + `b` (hours range) + optional `s` — **never exact hours or wage**
 4. **Share card** preview — poster 4:5, story 9:16, or dual when challenge-complete
 5. Optional **Save / share video** — ~3.5s digit-reel WebM (MP4 when supported); reduced-motion falls back to PNG
 6. Native share sheet OR clipboard fallback (`nativeShare.ts`; cancel ≠ copy)
@@ -124,12 +127,12 @@ User wants someone else to see what the price costs *them* — without exposing 
 ### Share copy
 
 > This $150 cost me 6h of work. What does it cost you?  
-> (Exact mode — or Private copy that asks without revealing hours)
+> (banded range shown up front, exact comparison stays private)
 
 ### Success criteria
 
 - Shared URL contains **no wage parameter**
-- Private URLs omit `h`
+- Comparison URLs carry `b` (range), never `h` (exact hours)
 - Sender sees entry under Shared → Waiting
 - Name never appears in the URL
 
@@ -139,8 +142,8 @@ User wants someone else to see what the price costs *them* — without exposing 
 |------|------------|
 | Ugly link preview | Challenge-framed OG (`compareOg.ts`) without wage |
 | Share abort counted as success | AbortError → cancelled; no fake clipboard toast |
-| Exact mode surprise | Settings confirm dialog |
-| User hesitates to share income | Default Private (no hours in link) |
+| Range disclosure surprise | Sharing copy states the broad pay-range implication before sending |
+| User hesitates to share income | Copy states the range implies only a broad pay range; sharing is always optional |
 
 ---
 
@@ -148,14 +151,14 @@ User wants someone else to see what the price costs *them* — without exposing 
 
 ### Context
 
-Recipient receives a `/c` link — Private (`p` only) or Exact (`p` + `h`). May never have used RealCost before. OG / copy frames it as a **challenge**, not a download pitch.
+Recipient receives a `/c` link with price plus sender hours range (`p` + `b`). May never have used RealCost before. OG / copy frames it as a **challenge**, not a download pitch.
 
 ### Steps
 
 1. Open `/c` — tab bar **hidden**; cinematic reveal ritual
 2. Decode params; **legacy `n=` ignored**
-3. **Instant benchmark teaser** — “At the US median (~$22/hr), this is Xh” from local constant (`benchmarkHoursForPrice`); not a URL param
-4. Private: enter wage → see own hours for that price; Exact: see sender hours + enter wage for side-by-side
+3. **Instant benchmark teaser** — “At the illustrative $22/hr reference, this is Xh” from local constant (`benchmarkHoursForPrice`); not a URL param
+4. See sender range up front, enter wage, then side-by-side with a careful verdict (more life / less life / within their shared range)
 5. Broken link state if params invalid — friendly error, link Home
 6. Optional **React**: send hours back via `reply=1` + `h` + matching `s`
 7. `addComparisonEntry({ role: "received", ... })` on recipient device
@@ -190,7 +193,7 @@ User adjusts rate, look & feel, or sharing mode.
 |--------|--------|
 | Edit wage/units | Saves to `realcost:units`; dispatches `realcost:units-updated` |
 | Theme / motion | `realcost:theme`, `realcost:motion` → `html` class / `data-reduce-motion` |
-| Sharing Private ↔ Exact | Exact requires confirm; stored in `realcost:share_privacy` |
+| Sharing explanation | Settings and share copy state price + hours range, never exact wage |
 | Change tone / focus | Updates copy lens and personalization |
 | Reset onboarding | Clears units/name/personalization/welcome; **keeps history + comparisons** |
 | Reset RealCost | `clearAllData()` — full wipe with `ConfirmDialog` |
@@ -199,7 +202,7 @@ User adjusts rate, look & feel, or sharing mode.
 
 - Destructive actions require explicit confirmation
 - Rate change immediately affects next calculation
-- Exact mode cannot be enabled accidentally
+- Sharing copy makes the hours-range disclosure clear before sending
 
 ---
 
@@ -263,8 +266,8 @@ No public metrics claimed until organic experiments run.
 
 | Risk | Question |
 |------|----------|
-| Recipient bounce on wage entry | `/c` median teaser + ritual reduces form feel — still watch completion |
+| Recipient bounce on wage entry | `/c` illustrative reference teaser + ritual reduces form feel — still watch completion |
 | Shared tab discovery | Do senders know Waiting → Seen? Honesty banner helps |
-| Exact vs Private defaults | Keep Private default; watch Exact opt-in rate |
+| Range disclosure comprehension | Watch share completion after the range explanation |
 | History without share | Journey B alone doesn't validate hypothesis — acceptable but insufficient |
 | Deep link OG | Challenge framing vs “enter your rate” clarity |

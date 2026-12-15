@@ -1,5 +1,9 @@
 # Architecture
 
+> **Current model (December 15, 2026):** comparison links carry price plus an approximate sender hours range (`p` + `b`, for example about 3 to 5 hours), which can imply a broad pay range but never contains exact wage or exact hours. There are no Private/Exact modes. The $22 comparison reference is illustrative, not a sourced US median. Limited allowlisted usage events POST to the first-party `/api/analytics` endpoint by default; wage, exact hours, and history stay on device. Sections below have been updated to this model; older implementation plans are labeled historical.
+
+
+
 Technical blueprint for RealCost — a client-only Next.js app where **localStorage is the database** and **the share URL is the network**.
 
 **Live:** [https://realcost-xi.vercel.app/](https://realcost-xi.vercel.app/)
@@ -55,7 +59,7 @@ Agent note: this Next.js version differs from older training defaults — check 
 
 | Layer | Responsibility | Location |
 |-------|----------------|----------|
-| **Calculation** | Pure price → hours / shifts / dinners; US median benchmark helper | `src/lib/calc.ts` |
+| **Calculation** | Pure price → hours / shifts / dinners; illustrative $22/hr reference helper | `src/lib/calc.ts` |
 | **Formatting** | Duration, money, life-span gloss | `src/lib/calc.ts` (`formatHours`, `formatLifeSpan`) |
 | **Storage** | Units, log, comparisons, personalization, welcome, A2HS | `src/lib/storage.ts` |
 | **Sharing** | Encode/decode URL payloads; share copy. Price only | `src/lib/sharing.ts` |
@@ -136,7 +140,7 @@ Custom events: `realcost:units-updated`, `realcost:preferences-updated`, `realco
 
 **Never encoded:** wage, hours, display name (legacy `n=` and `h=` are ignored and stripped), email, or rate fields.
 
-**Rule:** a link carries the price only. The recipient computes hours from their own wage. Price and hours together would recover wage (`wage = price / hours`).
+**Rule:** a link carries price plus an approximate hours range (`p` + `b`). The recipient computes exact hours from their own wage on their device. Price plus exact hours would recover wage (`wage = price / hours`), so exact hours never enter the link; a range only implies a broad pay range.
 
 ---
 
@@ -148,8 +152,8 @@ Enforced in:
 
 - `sharing.ts` — payload is `p` (+ `s`, + `reply`). Never hours
 - `analyticsProps.ts` — per-event allowlist; drops numbers, numeric strings, and values equal to the current wage. Key deny-list still applies
-- Share card / canvas PNG / OG — price or hours, never both. Standard posters are price only. Hours-kept posters are hours only
-- `/c` US median teaser uses a **local display constant** (`US_MEDIAN_HOURLY_WAGE`) — never encoded in the URL
+- Share card / canvas PNG / OG may show hours; comparison links carry price plus an hours range. Publishing both together can imply a broad pay range, never the exact wage.
+- `/c` illustrative reference teaser uses a **local display constant** (`REFERENCE_HOURLY_WAGE`) — never encoded in the URL
 
 ---
 
@@ -219,7 +223,7 @@ Both sides → addComparisonEntry() in local logs
 | **localStorage quota** | Analytics queue capped; graceful catch on write failure |
 | **SSR vs client storage** | Storage reads guarded with `typeof window` |
 | **Share URL tampering** | Invalid params → graceful empty state on `/c` |
-| **Price and hours together** | Any outbound surface that has both recovers wage. Links are price only; hours-kept cards are hours only |
+| **Price and hours together** | Price plus exact hours recovers wage, so links carry an hours range instead of exact hours; the residual disclosure is a broad pay range, stated in the Privacy Notice |
 | **Future backend** | Sync can sit behind storage abstraction — not built |
 | **Hours Budget / Pro** | Documented in `14-business-monetization.md` — **not shipped in code** |
 

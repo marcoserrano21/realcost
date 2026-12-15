@@ -131,5 +131,5 @@ export function compareVerdict(bandId: string | null | undefined, myHours: numbe
   if (!band || !Number.isFinite(myHours) || myHours <= 0) return undefined;
   if (myHours >= band.max) return "This costs you more life than it costs them.";
   if (myHours < band.min) return "This costs you less life than it costs them.";
-  return "About the same slice of life for both of you.";
+  return "Your result falls within their shared range. The exact comparison stays private.";
 }

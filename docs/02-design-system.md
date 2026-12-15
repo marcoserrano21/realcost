@@ -131,8 +131,8 @@ User preference: Settings → Motion (`system` / `full` / `reduced`) → `html[d
 
 ### Settings
 
-- Rate, units, Look & feel (theme + motion), Sharing Private/Exact, danger zone
-- Exact mode: confirm dialog before enabling hours-in-link
+- Rate, units, Look & feel (theme + motion), Sharing banded-range sharing, danger zone
+- banded comparison: confirm dialog before enabling hours-in-link
 
 ### Loading / install
 

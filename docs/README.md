@@ -1,5 +1,9 @@
 # RealCost Docs
 
+> **Current model (December 15, 2026):** comparison links carry price plus an approximate sender hours range (`p` + `b`, for example about 3 to 5 hours), which can imply a broad pay range but never contains exact wage or exact hours. There are no Private/Exact modes. The $22 comparison reference is illustrative, not a sourced US median. Limited allowlisted usage events POST to the first-party `/api/analytics` endpoint by default; wage, exact hours, and history stay on device. Sections below have been updated to this model; older implementation plans are labeled historical.
+
+
+
 Operating handbook and **presentation-ready case study** for building, shipping, and validating RealCost — a privacy-first Next.js app that turns prices into hours of work and invites one-to-one comparison.
 
 **Thesis:** Same money. Different reality.
@@ -25,7 +29,7 @@ Operating handbook and **presentation-ready case study** for building, shipping,
 | Doc | Title | Audience | Summary |
 |-----|-------|----------|---------|
 | [00](./00-product-vision.md) | **Product Vision** | Founder / PM | Hypothesis, north star, MVP + thrive scope, non-goals |
-| [01](./01-architecture.md) | **Architecture** | Engineering | Next 16 stack, routes, storage keys, Private/Exact share |
+| [01](./01-architecture.md) | **Architecture** | Engineering | Next 16 stack, routes, storage keys, banded comparison share |
 | [02](./02-design-system.md) | **Design System** | Design | Tokens, glass TabBar, ShareCard formats, motion, accents |
 | [03](./03-brand-guidelines.md) | **Brand Guidelines** | Brand | Voice, share object rules, positioning |
 | [04](./04-user-personas.md) | **User Personas** | Research | Five personas (24–36) with design implications |
@@ -51,10 +55,10 @@ Operating handbook and **presentation-ready case study** for building, shipping,
 |-----------|--------|
 | **Core mechanic** | Price → hours (via take-home hourly rate); calendar gloss ≥24h |
 | **Tabs** | Home · **Shared** · History · Settings |
-| **Share** | **Private** (default): price only · **Exact** (opt-in): price + hours · **never wage** |
+| **Share** | Price + approximate hours range (`p` + `b`) · **never exact wage or exact hours** |
 | **Share formats** | 4:5 poster · 9:16 story · dual “challenge” after both sides have hours |
 | **Share export** | PNG poster · WebM/MP4 reel reveal (reduced-motion → PNG) |
-| **`/c` teaser** | Instant US median (~$22/hr) benchmark — local constant, not a URL param |
+| **`/c` teaser** | Instant illustrative $22/hr reference benchmark — local constant, not a URL param |
 | **Onboarding wage** | Range buckets (midpoint) or Custom exact → Settings can refine |
 | **Tones** | Gently · Straight up · Hyped · Curious · Deadpan |
 | **Hours kept** | Skipped totals (week / all-time) + shareable identity card |
@@ -96,4 +100,4 @@ Prefer **code** if drift remains.
 
 > **Never put wage in URLs, analytics, or metadata.**
 
-Private links omit hours so wage cannot be reversed. Exact links include hours only after explicit Settings confirmation.
+Comparison links carry price plus an approximate hours range. That pair implies a broad pay range but cannot recover the exact wage; exact hours and wage never enter the link.

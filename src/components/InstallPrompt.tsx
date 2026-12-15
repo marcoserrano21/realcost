@@ -94,7 +94,7 @@ export default function InstallPrompt() {
         <p className="install-prompt-body">
           {iosHint
             ? "On iPhone: Share → Add to Home Screen. Your wage stays on this device."
-            : "Add RealCost to your home screen for faster checks. Nothing syncs to a cloud account."}
+            : "Add RealCost to your home screen for faster checks. Your wage and history stay on this device."}
         </p>
         <div className="install-prompt-actions">
           {deferred ? (
