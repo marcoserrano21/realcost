@@ -55,8 +55,7 @@ flowchart TB
   end
 
   subgraph overlays [Overlays on Home]
-    Setup[UnitsSetup onboarding]
-    Welcome[WelcomeModal]
+    Setup[UnitsSetup onboarding, 2 steps]
     Decide[DecisionSheet]
     A2HS[InstallPrompt A2HS]
     Card[ShareCard inline]
@@ -68,7 +67,6 @@ flowchart TB
   end
 
   Setup --> Home
-  Welcome --> Home
   Home --> Card
   Home --> Decide
   Home --> A2HS
@@ -82,7 +80,6 @@ flowchart TB
 | Surface | Route / component | TabBar? |
 |---------|-------------------|---------|
 | Onboarding | `UnitsSetup` on `/` when no units | No |
-| Welcome | `WelcomeModal` once after setup | Under Home |
 | Home | `/` | Yes |
 | ShareCard | Nested on Home / Shared / `/c` | — |
 | Shared | `/feed` | Yes |
@@ -98,73 +95,42 @@ flowchart TB
 
 ### 1. Onboarding (`UnitsSetup`)
 
-**Job:** Capture a private take-home baseline + local personalization so Home can show *their* hours.
+**Job:** Show value first, then capture a private take-home baseline so Home can show *their* hours.
 
-**Primary action:** Complete 3 steps → **Open RealCost**  
-**Secondary:** Back between steps; wage range chips vs Custom exact
+**Primary action:** Complete 2 steps → **Open RealCost**  
+**Secondary:** Back to step 1; range chips or typed exact rate
 
 **Entry:** Fresh install / cleared units / Settings → Reset onboarding  
-**Exit:** `onDone(units)` → Home (+ welcome if first time)
+**Exit:** `onDone(units)` → Home
 
 | State | Behavior |
 |-------|----------|
 | Step 0 intro | Brand + `OnboardingCostPreview` digit reels; **See it differently** |
-| Step 1 wage | Range chips (`$15–20` … `$35+` / Custom) → midpoint or typed rate |
-| Step 2 personalize | Focus chips + tone (5 incl. Deadpan) + required name |
-| Blocked continue | Empty wage / incomplete personalize disables primary |
+| Step 1 wage | Range chips or typed take-home rate, with sharing disclosure (price + hours range, never exact wage) |
+| Blocked continue | Empty or invalid wage disables primary |
 | Reduced motion | Preview reels snap |
 
 **Scenarios**
 
-- **Happy:** Intro → `$20–25` chip → Continue → Gently + name → Open → Home
-- **Alternate:** Custom exact `$28.50` → Hyped → Open
+- **Happy:** Intro → See it differently → wage $20 → Open → Home
+- **Alternate:** Range chip → Open → Home
 - **Failure:** User stalls on wage (feels like signup) — only preview on step 0 softens this
 - **Return:** Reset onboarding re-enters setup; history/comparisons preserved
 
-**Analytics:** `onboarding_completed` (`tone`, `focus` / spending focus — never wage)
+**Analytics:** `onboarding_completed` (allowlisted labels only — never wage)
 
 **Friction → improve**
 
 | Friction | Opportunity |
 |----------|-------------|
-| 3 steps before first real price | Consider collapsing personalize after first calc (soft gate) |
+| 2 steps before first real price | Value preview first; keep wage entry the only gate |
 | Midpoint ≠ true rate | Stronger Settings “edit exact rate” cue after first share |
-| Name required | Make name optional to shorten door (privacy story still holds) |
-| Five tones | Default Gently; surface Deadpan as “meme voice” only after first decision |
 
 ---
 
-### 2. Welcome modal (`WelcomeModal`)
+### 2. Welcome modal (removed)
 
-**Job:** One-time orientation: price → hours → share without wage.
-
-**Primary:** **Try your first price** (dismiss)  
-**Secondary:** Esc / backdrop click dismiss
-
-**Entry:** First Home after setup when welcome not seen  
-**Exit:** Focus returns to price field; `markWelcomeSeen()`
-
-| State | Behavior |
-|-------|----------|
-| Default | Greeting with optional name; 3 privacy bullets |
-| Reduced motion | Sheet still usable; no dependency on motion |
-
-**Scenarios**
-
-- **Happy:** Read → Try first price → type amount
-- **Alternate:** Esc immediately — still valid; don’t re-show
-- **Failure:** Modal blocks calc — keep copy short (already)
-
-**Analytics:** none (local welcome flag only)
-
-**Friction → improve**
-
-| Friction | Opportunity |
-|----------|-------------|
-| Modal before first number | Optional: skip if user already typed price underneath |
-| Three bullets | Could be one line + link to Privacy |
-
----
+Historical. The welcome modal was removed; two-step onboarding goes straight to Home.
 
 ### 3. Home (`/`)
 
@@ -459,7 +425,7 @@ flowchart TB
 
 | Path | Screens | Success signal (watch) |
 |------|---------|-------------------------|
-| First visit → first share | Onboard → Welcome → Home → Share | `onboarding_completed` → `share_completed` |
+| First visit → first share | Onboard (2 steps) → Home → Share | `onboarding_completed` → `share_completed` |
 | Calc-only share (no decide) | Home → Send | `share_started` without prior `decision_*` |
 | Comparison loop close | Home → `/c` → Reveal → React → Shared Seen | `comparison_opened` → `recipient_calculation_completed` → `reaction_sent` / `reaction_received` |
 | Range dual unlock | Share → `/c` → range vs own hours → Shared dual | Verdict visible; no exact wage in URL |

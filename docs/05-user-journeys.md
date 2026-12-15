@@ -157,7 +157,7 @@ Recipient receives a `/c` link with price plus sender hours range (`p` + `b`). M
 
 1. Open `/c` — tab bar **hidden**; cinematic reveal ritual
 2. Decode params; **legacy `n=` ignored**
-3. **Instant benchmark teaser** — “At the illustrative $22/hr reference, this is Xh” from local constant (`benchmarkHoursForPrice`); not a URL param
+3. **Instant illustrative reference teaser** — “At the illustrative $22/hr reference, this is Xh” from local constant (`benchmarkHoursForPrice`); not a URL param
 4. See sender range up front, enter wage, then side-by-side with a careful verdict (more life / less life / within their shared range)
 5. Broken link state if params invalid — friendly error, link Home
 6. Optional **React**: send hours back via `reply=1` + `h` + matching `s`
@@ -167,7 +167,7 @@ Recipient receives a `/c` link with price plus sender hours range (`p` + `b`). M
 
 ### Privacy flow
 
-Recipient wage → their device only. Never appended to URL. Never sent to analytics. Median benchmark is a display-only constant.
+Recipient wage → their device only. Never appended to URL. Never sent to analytics. The illustrative $22/hr reference is a display-only constant, not a sourced median.
 
 ### Success criteria
 

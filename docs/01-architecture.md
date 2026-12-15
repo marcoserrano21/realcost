@@ -4,7 +4,7 @@
 
 
 
-Technical blueprint for RealCost — a client-only Next.js app where **localStorage is the database** and **the share URL is the network**.
+Technical blueprint for RealCost — a local-first Next.js app where **localStorage is the personal database**, **the share URL carries the comparison**, and a first-party analytics sink receives limited allowlisted usage events.
 
 **Live:** [https://realcost-xi.vercel.app/](https://realcost-xi.vercel.app/)
 
@@ -123,11 +123,11 @@ Custom events: `realcost:units-updated`, `realcost:preferences-updated`, `realco
 
 | Route | Purpose | Notes |
 |-------|---------|-------|
-| `/` | Home — calc → category → decide → share | Streak above header; haptics; TabBar with safe-area |
+| `/` | Home — calc → share → category → decide | Streak above header; haptics; TabBar with safe-area |
 | `/feed` | **Shared** tab — local comparison inbox | Waiting / Seen / Received; route path legacy |
 | `/history` | Decision history | Filters, recategorize, heat map metric menu |
-| `/settings` | Rate, units, look & feel, reset | Sharing copy: links never include hours |
-| `/c` | Recipient / challenge / reaction flow | Instant median benchmark teaser; URL-driven; **no TabBar** |
+| `/settings` | Rate, units, look & feel, reset | Sharing copy: links include price + hours range, never exact wage |
+| `/c` | Recipient / challenge / reaction flow | Instant illustrative $22/hr reference teaser; URL-driven; **no TabBar** |
 | `/legal/privacy`, `/legal/terms` | Legal | `LegalShell` |
 
 ### Share payload (`encodeComparison`)
@@ -136,9 +136,10 @@ Custom events: `realcost:units-updated`, `realcost:preferences-updated`, `realco
 |-------|------|---------|
 | `p` | Always | Price |
 | `s` | When present | Opaque share id for reactions |
-| `reply` | Recipient checked the price | `1` = reply for matching `s`. No hours |
+| `b` | Comparison share | Sender hours range band id (for example `3-5`) |
+| `reply` | Recipient checked the price | `1` = reply for matching `s`, with recipient range in `b` |
 
-**Never encoded:** wage, hours, display name (legacy `n=` and `h=` are ignored and stripped), email, or rate fields.
+**Never encoded:** wage, exact hours, display name (legacy `n=` and `h=` are ignored and stripped), email, or rate fields.
 
 **Rule:** a link carries price plus an approximate hours range (`p` + `b`). The recipient computes exact hours from their own wage on their device. Price plus exact hours would recover wage (`wage = price / hours`), so exact hours never enter the link; a range only implies a broad pay range.
 
@@ -150,7 +151,7 @@ Custom events: `realcost:units-updated`, `realcost:preferences-updated`, `realco
 
 Enforced in:
 
-- `sharing.ts` — payload is `p` (+ `s`, + `reply`). Never hours
+- `sharing.ts` — payload is `p` + `b` hours range (+ `s`, + `reply`). Never exact hours or wage
 - `analyticsProps.ts` — per-event allowlist; drops numbers, numeric strings, and values equal to the current wage. Key deny-list still applies
 - Share card / canvas PNG / OG may show hours; comparison links carry price plus an hours range. Publishing both together can imply a broad pay range, never the exact wage.
 - `/c` illustrative reference teaser uses a **local display constant** (`REFERENCE_HOURLY_WAGE`) — never encoded in the URL
