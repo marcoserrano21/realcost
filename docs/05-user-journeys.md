@@ -55,8 +55,6 @@ New user arrives with no `localStorage` state. Goal: first **price → hours** r
 - `UnitsSetup.tsx` — one-way door until complete; wage range chips store midpoint in `realcost:units`
 - `wageBuckets.ts` — `$15–20` / `$20–25` / `$25–35` / `$35+` / Custom midpoints
 - `OnboardingCostPreview.tsx` — digit reels preview
-- `WelcomeModal.tsx` — first-run greeting
-- `markWelcomeSeen()` — prevents repeat welcome
 
 ### Success criteria
 
@@ -160,7 +158,7 @@ Recipient receives a `/c` link with price plus sender hours range (`p` + `b`). M
 3. **Instant illustrative reference teaser** — “At the illustrative $22/hr reference, this is Xh” from local constant (`benchmarkHoursForPrice`); not a URL param
 4. See sender range up front, enter wage, then side-by-side with a careful verdict (more life / less life / within their shared range)
 5. Broken link state if params invalid — friendly error, link Home
-6. Optional **React**: send hours back via `reply=1` + `h` + matching `s`
+6. Optional **React**: send approximate hours band back via `reply=1` + `b` + matching `s` (never exact hours)
 7. `addComparisonEntry({ role: "received", ... })` on recipient device
 8. Sender’s Shared tab moves entry to **Seen** when reaction applied on-device
 9. When both sides have hours → dual challenge card unlocks

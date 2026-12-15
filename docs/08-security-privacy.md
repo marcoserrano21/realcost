@@ -94,7 +94,7 @@ Must be verified **before** public marketing URL goes live.
 | **C-01** | Wage in share URL | Income exposure via link forwarding, browser history, referrer logs | **Pass** — `encodeComparison()` never sets wage or exact hours. Price plus range implies only a broad pay range, disclosed in the Privacy Notice | QA: inspect shared URL; `wage-leak.test.ts` |
 | **C-02** | Wage in analytics events | Third-party sink re-identification | **Pass** — allowlist in `track()` and the API route. Numbers and wage-equal values are dropped | DevTools: confirm no wage in queue payload |
 | **C-03** | Wage in OG/social metadata | Crawlers cache sensitive context | **Pass** — OG title and description are static and contain no digits | Fetch OG tags; `compare-og.test.ts` |
-| **C-04** | Unvalidated `/c` params crash or XSS | Broken UX or injection via query string | **Pass** — `decodeComparison()` returns null; React text binding | QA broken link; fuzz `p`/`h` values |
+| **C-04** | Unvalidated `/c` params crash or XSS | Broken UX or injection via query string | **Pass** — `decodeComparison()` returns null; React text binding | QA broken link; fuzz `p`/`b` values (invalid band ids ignored) and legacy `h` |
 | **C-05** | Reset does not confirm wipe | Accidental total data loss | **Pass** — Settings reset uses confirmation dialog | Manual QA |
 | **C-06** | HTTPS only in production | MITM on wage entry (theoretical) | **Pass** — Vercel default TLS | Verify redirect HTTP→HTTPS |
 
@@ -104,9 +104,18 @@ Shared URL contains:
 
 - `p` — purchase price (always when sharing)
 - `s` — opaque share id (reactions)
-- `reply=1` — the recipient checked this price (no hours)
+- `b` — approximate hours range band (for example `3-5`); implies a broad pay range, never exact hours
+- `reply=1` — the recipient checked this price; the reply link carries the recipient's own `b` range
 
-**Not in URLs:** wage, hours, display name. Legacy `h=` and `n=` are ignored by `decodeComparison` and removed with `router.replace`.
+| Information | Shared URL? |
+|---|---|
+| Purchase price | Yes (`p`) |
+| Approximate hours band | Yes (`b`) |
+| Exact hours | No |
+| Exact wage | No |
+| Display name | No |
+
+Legacy `h=` and `n=` are ignored by `decodeComparison` and removed with `router.replace`.
 
 **Residual:** a link carries price plus an approximate hours range, implying a broad pay range (for example $80 at about 3 to 5 hours implies roughly $16 to $27/hr). Exact wage cannot be recovered from the range.
 
@@ -163,16 +172,16 @@ computeRealCost(price, units)
       │
       ├──► addLogEntry({ price, hours, choice })  ◄── wage NOT stored in log
       │
-      └──► encodeComparison({ price, shareId })
+      └──► encodeComparison({ price }, { band, shareId })
                 │
                 ▼
-           URL: /c?p=&s=   or   /c?p=&s=&reply=1
+           URL: /c?p=&b=&s=   or   /c?p=&b=&s=&reply=1
                 │                    ◄── wage NOT in URL; exact hours NOT in URL (range only); name NOT in URL
                 ▼
            Recipient enters OWN wage locally
                 │
                 ▼
-           Reply (reply=1, no hours) → sender Shared shows Seen
+           Reply (reply=1 + recipient b range) → sender Shared shows Seen
 
 Parallel path:
 track(event, props) ──► allowlist + drop numbers/wage ──► localStorage queue
@@ -200,7 +209,7 @@ track(event, props) ──► allowlist + drop numbers/wage ──► localStora
 
 | Vendor | Data shared | Risk |
 |--------|-------------|------|
-| **Vercel** | Request logs (URLs may contain `p`, `s`, `reply`) | Medium — access logs see price and hours range, not exact hours or wage |
+| **Vercel** | Request logs (URLs may contain `p`, `b`, `s`, `reply`) | Medium — access logs see price and hours range, not exact hours or wage |
 | **Google Fonts (if CDN)** | IP, referrer | Low — no user content |
 | **Future analytics** | Stripped events only | Low if stripper maintained |
 
@@ -212,7 +221,7 @@ track(event, props) ──► allowlist + drop numbers/wage ──► localStora
 
 Pre-launch QA (extends `12-qa-checklist.md`):
 
-- [ ] Share URL manual inspection — confirm no `wage`, `rate`, or `hourly` params
+- [ ] Share URL manual inspection — confirm `p` + `b` range only; no `wage`, `rate`, `hourly`, or exact-hours `h` params; invalid `b` values are ignored
 - [ ] Analytics queue inspection — enter wage, trigger events, read `realcost:analytics_queue`
 - [ ] `/c?p=abc&h=xyz` — graceful empty state
 - [ ] `/c?p=-100&h=5` — rejected

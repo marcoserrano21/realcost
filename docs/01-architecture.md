@@ -62,7 +62,7 @@ Agent note: this Next.js version differs from older training defaults — check 
 | **Calculation** | Pure price → hours / shifts / dinners; illustrative $22/hr reference helper | `src/lib/calc.ts` |
 | **Formatting** | Duration, money, life-span gloss | `src/lib/calc.ts` (`formatHours`, `formatLifeSpan`) |
 | **Storage** | Units, log, comparisons, personalization, welcome, A2HS | `src/lib/storage.ts` |
-| **Sharing** | Encode/decode URL payloads; share copy. Price only | `src/lib/sharing.ts` |
+| **Sharing** | Encode/decode URL payloads; share copy. Price + approximate hours range | `src/lib/sharing.ts` |
 | **Share poster copy** | Hours only. Never the price, so a poster cannot recover a wage | `src/lib/sharePosterContent.ts` |
 | **Share formats** | Poster 4:5 / Story 9:16 | `src/lib/shareFormats.ts` |
 | **Share image** | Canvas PNG. Post, Story, and hours-kept are hours only | `src/lib/shareImage.ts` |
@@ -187,19 +187,19 @@ User enters price
        ↓
 computeRealCost(price, units from localStorage)
        ↓
-Home reveal: hours (+ life-span gloss) → category → decide → ShareCard → Send
+Home reveal: hours (+ life-span gloss) → Send / Challenge → category → decide → ShareCard
        ↓
 User logs decision → addLogEntry()  (+ haptic)
        ↓
 Optional: Skipped → hours kept totals; A2HS peak
        ↓
-User shares → encodeComparison({ price, shareId })  // never hours
+User shares → encodeComparison({ price }, { band, shareId })  // hours range, never exact hours or wage
        ↓
 Recipient opens /c → decodeComparison() (legacy n= and h= ignored, then stripped)
        ↓
 Recipient enters wage locally → computeRealCost(same price, their units)
        ↓
-Optional reply (reply=1 + s, no hours) → sender Shared shows Seen
+Optional reply (reply=1 + recipient b range + matching s) → sender Shared shows Seen
        ↓
 Both sides → addComparisonEntry() in local logs
 ```
