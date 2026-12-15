@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { computeRealCost, formatHours, formatLifeSpan, formatMoney, benchmarkHoursForPrice, US_MEDIAN_HOURLY_WAGE } from "../lib/calc.ts";
-import { bandLabel, decodeComparison, encodeComparison, hoursToBand, shareText } from "../lib/sharing.ts";
+import { computeRealCost, formatHours, formatLifeSpan, formatMoney, benchmarkHoursForPrice, REFERENCE_HOURLY_WAGE } from "../lib/calc.ts";
+import { bandLabel, compareVerdict, decodeComparison, encodeComparison, hoursToBand, shareText } from "../lib/sharing.ts";
 
 test("computeRealCost: basic hours", () => {
   const result = computeRealCost(100, { hourlyWage: 20, shiftHours: 8, dinnerCost: 25 });
@@ -29,8 +29,8 @@ test("formatHours: rounds 6.316h", () => {
   assert.equal(formatHours(6.316), "6h 19m");
 });
 
-test("benchmarkHoursForPrice uses US median constant only", () => {
-  assert.equal(US_MEDIAN_HOURLY_WAGE, 22);
+test("benchmarkHoursForPrice uses illustrative reference constant only", () => {
+  assert.equal(REFERENCE_HOURLY_WAGE, 22);
   assert.equal(benchmarkHoursForPrice(150), 150 / 22);
   assert.equal(benchmarkHoursForPrice(22), 1);
 });
@@ -276,4 +276,12 @@ test("shareText can mention the band without exact hours", () => {
   const text = shareText("$80", { bandLabel: bandLabel("3-5") });
   assert.match(text, /about 3 to 5 hours/);
   assert.doesNotMatch(text, /4h/);
+});
+
+test("compareVerdict only claims a winner outside the band", () => {
+  assert.equal(compareVerdict("3-5", 6), "This costs you more life than it costs them.");
+  assert.equal(compareVerdict("3-5", 2), "This costs you less life than it costs them.");
+  assert.equal(compareVerdict("3-5", 4), "About the same slice of life for both of you.");
+  assert.equal(compareVerdict(undefined, 4), undefined);
+  assert.equal(compareVerdict("34p", 40), "About the same slice of life for both of you.");
 });

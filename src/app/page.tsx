@@ -262,6 +262,25 @@ export default function Home() {
           <ScreenHeader title="RealCost" kicker="What are you thinking about buying?" />
 
           <CashAmountField value={price} onChange={onPriceChange} ariaLabel="Price" autoFocus step={1} />
+          {!hasPrice ? (
+            <div className="flex flex-wrap justify-center gap-2" role="group" aria-label="Try a price">
+              {[
+                { label: "$15 lunch", value: "15" },
+                { label: "$80 shoes", value: "80" },
+                { label: "$250 concert", value: "250" },
+                { label: "$1,200 rent", value: "1200" },
+              ].map((preset) => (
+                <button
+                  key={preset.value}
+                  type="button"
+                  className="chip pressable"
+                  onClick={() => onPriceChange(preset.value)}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
         </div>
 
         <div
@@ -287,7 +306,36 @@ export default function Home() {
                   />
                 </div>
 
-                <div className="home-reveal-item" data-collapse="secondary" style={revealStyle(1)}>
+                <div
+                  className="home-reveal-item"
+                  style={revealStyle(1)}
+                  onAnimationEnd={(event: AnimationEvent<HTMLDivElement>) => {
+                    if (event.target !== event.currentTarget) return;
+                    if (event.animationName !== "reveal-rise") return;
+                    setRevealDone(true);
+                  }}
+                >
+                  <div className="flex flex-col gap-2 w-full">
+                    <button
+                      ref={sendButtonRef}
+                      type="button"
+                      onClick={() => void handleShare(false)}
+                      className="primary-action pressable w-full"
+                      disabled={resultsLeaving || !hasPrice}
+                    >
+                      <CopyConfirm label={copied ? "Link copied" : "Send this price"} labels={["Send this price", "Link copied"]} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleShare(true)}
+                      className="secondary-action pressable w-full"
+                      disabled={resultsLeaving || !hasPrice}
+                    >
+                      Challenge a friend
+                    </button>
+                  </div>
+                </div>
+                <div className="home-reveal-item" data-collapse="secondary" style={revealStyle(2)}>
                   <CategoryPicker
                     category={category}
                     customLabel={customCategory}
@@ -299,7 +347,7 @@ export default function Home() {
                   />
                 </div>
 
-                <div className="home-reveal-item" data-collapse="chips" style={revealStyle(2)}>
+                <div className="home-reveal-item" data-collapse="chips" style={revealStyle(3)}>
                   <div className="flex flex-col gap-2 w-full max-w-sm">
                     <div className="flex gap-2 w-full" role="group" aria-label="Log this decision once">
                       {(["bought", "thinking", "skipped"] as const).map((c) => {
@@ -332,41 +380,12 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="home-reveal-item" data-collapse="secondary" style={revealStyle(3)}>
+                <div className="home-reveal-item" data-collapse="secondary" style={revealStyle(4)}>
                   <div className="share-motion w-full">
                     <ShareCard hours={displayResult.hours} />
                   </div>
                 </div>
 
-                <div
-                  className="home-reveal-item"
-                  style={revealStyle(4)}
-                  onAnimationEnd={(event: AnimationEvent<HTMLDivElement>) => {
-                    if (event.target !== event.currentTarget) return;
-                    if (event.animationName !== "reveal-rise") return;
-                    setRevealDone(true);
-                  }}
-                >
-                  <div className="flex flex-col gap-2 w-full">
-                    <button
-                      ref={sendButtonRef}
-                      type="button"
-                      onClick={() => void handleShare(false)}
-                      className="primary-action pressable w-full"
-                      disabled={resultsLeaving || !hasPrice}
-                    >
-                      <CopyConfirm label={copied ? "Link copied" : "Send this price"} labels={["Send this price", "Link copied"]} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleShare(true)}
-                      className="secondary-action pressable w-full"
-                      disabled={resultsLeaving || !hasPrice}
-                    >
-                      Challenge a friend
-                    </button>
-                  </div>
-                </div>
               </div>
             ) : null}
           </div>

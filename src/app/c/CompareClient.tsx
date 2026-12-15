@@ -8,13 +8,13 @@ import {
   computeRealCost,
   formatHours,
   formatMoney,
-  US_MEDIAN_HOURLY_WAGE,
+  REFERENCE_HOURLY_WAGE,
 } from "@/lib/calc";
 import { clampWage } from "@/lib/limits";
 import { addComparisonEntry, applyShareReaction, setName } from "@/lib/storage";
 import { useComparisonLog, usePersonalization, useUnits } from "@/lib/useLocalData";
 import { getCompareIntroCopy, getCompareRevealCopy } from "@/lib/copy";
-import { bandLabel, decodeComparison, encodeComparison, hoursToBand, shareText } from "@/lib/sharing";
+import { bandLabel, compareVerdict, decodeComparison, encodeComparison, hoursToBand, shareText } from "@/lib/sharing";
 import { track } from "@/lib/analytics";
 import { sanitizeDecimalInput } from "@/lib/numericInput";
 import { triggerHaptic } from "@/lib/haptics";
@@ -201,7 +201,7 @@ export default function CompareClient() {
           {!revealed ? (
             <>
               <p className="text-[var(--subtle)] text-xs tabular-nums">
-                At the US median hourly wage (~${US_MEDIAN_HOURLY_WAGE}/hr), this is{" "}
+                For reference only, at an illustrative ${REFERENCE_HOURLY_WAGE}/hr, this is{" "}
                 <span className="font-medium text-[var(--muted)]">
                   {formatHours(benchmarkHoursForPrice(price))}
                 </span>
@@ -242,6 +242,11 @@ export default function CompareClient() {
                 {senderBandLabel ? (
                   <p className="text-[var(--foreground)] text-sm text-center font-medium">
                     Them: {senderBandLabel} · You: {formatHours(myResult.hours)}
+                  </p>
+                ) : null}
+                {compareVerdict(senderBand, myResult.hours) ? (
+                  <p className="text-[var(--foreground)] text-base text-center font-semibold max-w-xs">
+                    {compareVerdict(senderBand, myResult.hours)}
                   </p>
                 ) : null}
                 <p className="text-[var(--muted)] text-sm text-center max-w-xs">{getCompareRevealCopy(tone)}</p>

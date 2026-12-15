@@ -355,7 +355,7 @@ export default function FeedPage() {
         </ScreenHeader>
 
         <div className="shared-honesty surface-card w-full">
-          <p>How this works: a link carries the price and an hours range, like about 3 to 5 hours. Never your wage or exact hours. Your friend works out their own number on their device. When they send a reply link and you open it here, this list updates on this device only. Nothing syncs to a server.</p>
+          <p>How this works: a link carries the price and an hours range, like about 3 to 5 hours. Never your wage or exact hours. Your friend works out their own number on their device. When they send a reply link and you open it here, this list updates on this device only. Your wage and history do not sync to a server.</p>
         </div>
 
         {sorted.length === 0 ? (

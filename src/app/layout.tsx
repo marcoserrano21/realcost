@@ -14,7 +14,7 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   title: "RealCost: what does this actually cost you?",
   description:
-    "Turn any price into hours of your life, then ask: what does it cost someone else? No accounts, no bank link, nothing leaves your device.",
+    "Turn any price into hours of your life, then ask: what does it cost someone else? No accounts, no bank link, and your wage stays on your device.",
   openGraph: {
     title: "RealCost: what does this actually cost you?",
     description: "Same dollars. Different life.",

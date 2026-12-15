@@ -121,3 +121,15 @@ export function shareText(
   }
   return `What does ${priceLabel} cost you in hours of your life?${mine}`;
 }
+
+/**
+ * Recipient verdict against the sender band. A band is a range, so the
+ * verdict only claims a winner when the recipient hours fall outside it.
+ */
+export function compareVerdict(bandId: string | null | undefined, myHours: number): string | undefined {
+  const band = bandById(bandId);
+  if (!band || !Number.isFinite(myHours) || myHours <= 0) return undefined;
+  if (myHours >= band.max) return "This costs you more life than it costs them.";
+  if (myHours < band.min) return "This costs you less life than it costs them.";
+  return "About the same slice of life for both of you.";
+}

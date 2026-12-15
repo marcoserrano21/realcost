@@ -59,15 +59,16 @@ export const DEFAULT_UNITS: Units = {
 };
 
 /**
- * Hardcoded US median hourly wage for /c teaser only.
+ * Illustrative reference rate for the /c teaser only. This is not a sourced
+ * US median and not a take-home estimate; the UI labels it as illustrative.
  * Never encoded in URLs, analytics, or share metadata — display constant.
  */
-export const US_MEDIAN_HOURLY_WAGE = 22;
+export const REFERENCE_HOURLY_WAGE = 22;
 
-/** Hours for a price at the US median wage. Local display only. */
+/** Hours for a price at the illustrative reference rate. Local display only. */
 export function benchmarkHoursForPrice(price: number): number {
   return computeRealCost(price, {
-    hourlyWage: US_MEDIAN_HOURLY_WAGE,
+    hourlyWage: REFERENCE_HOURLY_WAGE,
     shiftHours: DEFAULT_UNITS.shiftHours,
     dinnerCost: DEFAULT_UNITS.dinnerCost,
   }).hours;
