@@ -4,10 +4,10 @@
 
 
 
-Pre-launch security and privacy review for RealCost MVP — a **client-only Next.js application** where sensitive financial context (hourly wage) never leaves the device in share or analytics payloads.
+Security and privacy review for RealCost — a **local-first Next.js application**. Wage, exact hours, and decision history stay on device; the one server surface is a first-party `/api/analytics` endpoint that receives limited allowlisted usage events by default, sanitizes them, and does not persist them in an application database.
 
 **Audit date:** September 2026  
-**Scope:** MVP as deployed on Vercel (static/SSR shell + client-side logic)  
+**Scope:** App as deployed on Vercel (static/SSR shell + client-side logic + analytics sink route)  
 **Method:** Threat modeling, code-path review, launch gate checklist
 
 ---

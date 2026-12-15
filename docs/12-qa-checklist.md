@@ -71,7 +71,7 @@ Mark items `[x]` when verified. Note device/browser for share tests.
 ## Journey C — Share (Sender)
 
 - [ ] Share CTA visible from result state
-- [ ] Post and Story show the hours and “What does it cost you?” (no price). The link still carries only the price.
+- [ ] Post and Story show the hours and “What does it cost you?” (no price). The comparison link carries price + hours range, never exact hours or wage
 - [ ] Story 9:16 and poster 4:5 export correctly
 - [ ] Hours-kept card shows hours only (no skipped dollars)
 - [ ] Native share sheet opens on supported mobile browsers
@@ -94,9 +94,9 @@ Mark items `[x]` when verified. Note device/browser for share tests.
 - [ ] OG / page framing reads as a challenge, not a download pitch
 - [ ] Illustrative $22/hr reference teaser shows instantly before wage entry, labeled illustrative (local constant; no new URL param)
 - [ ] Verdict claims a winner only outside the sender range; overlap (including 34+ and under-1h bands) reads "falls within their shared range"
-- [ ] Price-only links: recipient enters wage → own hours for that price
+- [ ] Range links: recipient sees sender range, enters wage → own hours and careful verdict
 - [ ] Legacy `h=` and `n=` ignored, then removed from the URL
-- [ ] Reply button reads “Tell them I checked” and the reply URL has no hours
+- [ ] Reply button reads “Tell them I checked” and the reply URL carries the recipient hours range, never exact hours
 - [ ] Invalid params → friendly broken state, link Home
 - [ ] Recipient wage stays local — not appended to URL
 - [ ] React / reply updates sender Shared → Seen when `shareId` matches
@@ -159,7 +159,7 @@ Cross-reference `08-security-privacy.md` audit IDs.
 - [ ] History Skipped icon is pause (champagne); distinct from Bought/Thinking
 - [ ] Tab titles align across screens (`ScreenHeader`)
 - [ ] Glass TabBar readable in light and dark; safe-area inset on notched iPhones
-- [ ] Settings: wage edit persists; no hours-in-link option; theme/motion persist
+- [ ] Settings: wage edit persists; no exact-hours sharing option (range disclosure explained instead); theme/motion persist
 - [ ] BounceLoader appears briefly on cold boot when hydrating units
 - [ ] Settings: shift hours and dinner cost editable
 - [ ] Settings: tone change affects next decision sheet
