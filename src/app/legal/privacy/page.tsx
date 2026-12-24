@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalShell title="Privacy Notice">
-      <p className="legal-meta">Effective date: September 18, 2026 · Last updated: December 15, 2026</p>
+      <p className="legal-meta">Effective date: September 18, 2026 · Last updated: December 24, 2026</p>
 
       <h2>1. Who we are and scope</h2>
       <p>
@@ -33,8 +33,10 @@ export default function PrivacyPage() {
           but the link does not contain the exact wage or exact hours.
         </li>
         <li>
-          RealCost also sends limited product-usage events to its first-party analytics endpoint to understand
-          feature usage. These events are designed to exclude wages, names, and purchase amounts.
+          RealCost sends limited product-usage events to its first-party analytics endpoint, and to Google
+          Analytics only if you accept the analytics banner. Both exclude wages, exact hours, names, and
+          purchase amounts. Declining, or sending Do Not Track / Global Privacy Control, keeps Google
+          Analytics off entirely.
         </li>
       </ul>
 
@@ -83,18 +85,23 @@ export default function PrivacyPage() {
       <p>
         The App sends limited product-usage events (for example that a calculation, share, or comparison happened,
         with a timestamp and a small set of allowlisted labels such as share method) to a first-party analytics
-        endpoint by default. The request reaches our server, which sanitizes the fields against an allowlist. The
-        current endpoint does not write events to an application database or forward them to an analytics provider.
-        Events are designed to exclude wages, exact hours, names, emails, and purchase amounts, and they are not used
-        to sell advertising profiles. This is different from syncing your wage or decision history: that personal
-        data is not sent to the server.
+        endpoint by default. That endpoint sanitizes fields against an allowlist and does not write events to an
+        application database. Separately, if and only if you accept the analytics banner, the same allowlisted
+        events plus page views (page path only, never the share-link query string that carries a price and hours
+        range) are sent to Google Analytics 4. The Google tag does not load before you accept, and it never
+        loads if you decline or your browser sends Do Not Track or Global Privacy Control. You can change your
+        choice anytime in Settings under Analytics. Events exclude wages, exact hours, names, emails, and
+        purchase amounts, advertising personalization signals are disabled, and events are not used to sell
+        advertising profiles. This is different from syncing your wage or decision history: that personal data
+        is not sent to any server.
       </p>
 
       <h2>7. Cookies and similar technologies</h2>
       <p>
-        The MVP focuses on local storage for preferences and history rather than advertising cookies. Essential
-        technical storage required to run the App may be used. If we add non-essential cookies later, we will update
-        this notice and provide choices where required.
+        The App uses local storage for preferences and history rather than advertising cookies. Your analytics
+        choice is stored on your device. If you accept analytics, Google Analytics may set its own cookies to
+        distinguish visits; declining keeps those cookies from being set. Essential technical storage required
+        to run the App may be used.
       </p>
 
       <h2>8. Purposes and legal bases (where applicable)</h2>

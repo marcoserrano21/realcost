@@ -407,3 +407,29 @@ html.dark {
     -webkit-text-fill-color: ButtonText;
   }
 }
+
+/* GA4 consent: above tab bar, breathing space, no highlighted border */
+.ga-consent {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+  z-index: 120;
+  width: min(560px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
+}
+.ga-consent-copy { margin: 0; line-height: 1.55; color: var(--muted); }
+.ga-consent-copy a { color: var(--action); text-underline-offset: 3px; }
+.ga-consent-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+.ga-consent-actions button { min-height: 48px; }
+.ga-choice { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+@media (max-width: 560px) {
+  .ga-consent-actions button { flex: 1 1 100%; }
+}

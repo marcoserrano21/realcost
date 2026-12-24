@@ -8,6 +8,7 @@
  */
 
 import { sanitizeProps } from "./analyticsProps";
+import { gaEvent } from "./ga4";
 import { getUnits } from "./storage";
 
 export type AnalyticsEvent =
@@ -37,7 +38,7 @@ export type AnalyticsEvent =
 
 type EventProps = Record<string, string | number | boolean | undefined>;
 
-type QueueItem = { event: AnalyticsEvent; props?: EventProps; t: number };
+type QueueItem = { event: AnalyticsEvent; props?: Record<string, string | boolean>; t: number };
 
 const QUEUE_KEY = "realcost:analytics_queue";
 
@@ -123,6 +124,9 @@ export function track(event: AnalyticsEvent, props?: EventProps) {
   }
 
   window.dispatchEvent(new CustomEvent("realcost:analytics", { detail: payload }));
+
+  // GA4 mirror: consent-gated inside gaEvent, sanitized allowlist props only.
+  gaEvent(payload.event, payload.props);
 
   // Debounced flush: microtask batching keeps typing snappy.
   queueMicrotask(flushQueue);
