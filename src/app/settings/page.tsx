@@ -16,6 +16,7 @@ import type { SpendingFocus, Tone } from "@/lib/storage";
 import PersonalizationFields from "@/components/PersonalizationFields";
 import UnitPresetFields from "@/components/UnitPresetFields";
 import AppearanceControls from "@/components/AppearanceControls";
+import { AnalyticsChoiceControl } from "@/components/AnalyticsConsent";
 import PageEnter from "@/components/PageEnter";
 import ScreenHeader from "@/components/ScreenHeader";
 import { SettingsAccordion, SettingsSection } from "@/components/SettingsSection";
@@ -166,8 +167,12 @@ function SettingsForm({ seed }: { seed: Baseline }) {
           <AppearanceControls />
         </SettingsSection>
 
+        <SettingsSection title="Analytics" description="Optional Google Analytics, only with your consent.">
+          <AnalyticsChoiceControl />
+        </SettingsSection>
+
         <SettingsSection title="How sharing works">
-          <p className="settings-inline-note">A link carries the price and an hours range, like about 3 to 5 hours. Never your wage or exact hours. Your friend works out their own number on their device. A reply only updates your Shared list when you open their reply link on this device. Your wage and history do not sync to a server; limited product-usage events are sent to RealCost&apos;s first-party analytics endpoint and exclude wages, names, and purchase amounts.</p>
+          <p className="settings-inline-note">A link carries the price and an hours range, like about 3 to 5 hours. Never your wage or exact hours. Your friend works out their own number on their device. A reply only updates your Shared list when you open their reply link on this device. Your wage and history do not sync to a server; limited product-usage events go to RealCost&apos;s first-party endpoint, and to Google Analytics only if you accept, always excluding wages, names, hours, and purchase amounts.</p>
         </SettingsSection>
 
         <SettingsSection title="Voice">

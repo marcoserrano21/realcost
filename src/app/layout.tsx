@@ -3,6 +3,7 @@ import { Outfit } from "next/font/google";
 import "./globals.css";
 import TabBar from "@/components/TabBar";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
+import AnalyticsConsent from "@/components/AnalyticsConsent";
 import { cn } from "@/lib/utils";
 
 const outfit = Outfit({
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PreferencesProvider>
           {children}
           <TabBar />
+          <AnalyticsConsent />
         </PreferencesProvider>
       </body>
     </html>
