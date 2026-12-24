@@ -55,6 +55,13 @@ test("no wage, price, or hours keys anywhere in GA4 module", () => {
   assert.doesNotMatch(ga4Source, /hourlyWage|getUnits|localStorage\.getItem\("realcost:(?!ga-)/);
 });
 
+test("gtag stub pushes arguments object, not a rest array", () => {
+  // gtag.js silently drops array dataLayer entries: tag loads, zero hits.
+  assert.match(ga4Source, /window\.dataLayer\?\.push\(arguments\)/);
+  assert.doesNotMatch(ga4Source, /function gtag\(\.\.\./);
+  assert.doesNotMatch(ga4Source, /dataLayer\?\.push\(args\)/);
+});
+
 test("CSP allows GA4 hosts so consented tag can load", () => {
   const config = readFileSync(new URL("../../next.config.ts", import.meta.url), "utf8");
   assert.match(config, /script-src[^"]*https:\/\/www\.googletagmanager\.com/);

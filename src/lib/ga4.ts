@@ -89,8 +89,12 @@ export function loadGa4() {
   window.dataLayer = window.dataLayer ?? [];
   window.gtag =
     window.gtag ??
-    function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args);
+    function gtag() {
+      // gtag.js only processes `arguments` objects (Google's official
+      // snippet form). Pushing a rest-parameter array is silently dropped,
+      // so no collect request is ever sent. Do not "modernize" this.
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer?.push(arguments);
     };
   window.gtag("js", new Date());
   window.gtag("config", GA_MEASUREMENT_ID, {
