@@ -54,3 +54,10 @@ test("GA4 mirror receives only sanitized allowlist props", () => {
 test("no wage, price, or hours keys anywhere in GA4 module", () => {
   assert.doesNotMatch(ga4Source, /hourlyWage|getUnits|localStorage\.getItem\("realcost:(?!ga-)/);
 });
+
+test("CSP allows GA4 hosts so consented tag can load", () => {
+  const config = readFileSync(new URL("../../next.config.ts", import.meta.url), "utf8");
+  assert.match(config, /script-src[^"]*https:\/\/www\.googletagmanager\.com/);
+  assert.match(config, /connect-src[^"]*https:\/\/\*\.google-analytics\.com/);
+  assert.match(config, /img-src[^"]*https:\/\/www\.google-analytics\.com/);
+});
