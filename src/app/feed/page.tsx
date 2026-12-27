@@ -11,7 +11,6 @@ import type { ComparisonEntry } from "@/lib/storage";
 import {
   EMPTY_COMPARISONS,
   useComparisonLog,
-  usePersonalization,
   useUnits,
 } from "@/lib/useLocalData";
 import { getFeedEmptyCopy } from "@/lib/copy";
@@ -209,7 +208,6 @@ function SharedCard({
 
 export default function FeedPage() {
   const units = useUnits();
-  const tone = usePersonalization().tone;
   const log = useComparisonLog() ?? EMPTY_COMPARISONS;
   const [reshareState, setReshareState] = useState<{
     entryId: string;
@@ -426,7 +424,7 @@ export default function FeedPage() {
 
         {sorted.length === 0 ? (
           <div className="w-full flex flex-col gap-3">
-            <p className="text-sm text-[var(--muted)] surface-card text-center">{getFeedEmptyCopy(tone)}</p>
+            <p className="text-sm text-[var(--muted)] surface-card text-center">{getFeedEmptyCopy()}</p>
             <Link href="/" className="primary-action pressable w-full text-center">
               Send a price from Home
             </Link>

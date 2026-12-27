@@ -158,21 +158,6 @@
   font-weight: 650;
 }
 
-.cost-preview-hours .hours-odometer,
-.cost-preview-hours .hours-odometer-face,
-.cost-preview-hours .digit-reel,
-.cost-preview-hours .digit-reel-num,
-.cost-preview-hours .digit-reel-unit {
-  font-size: inherit;
-  line-height: 1;
-}
-
-.cost-preview-money .digit-reel,
-.cost-preview-money .digit-reel-num {
-  font-size: inherit;
-  line-height: 1;
-}
-
 .preview-arrow {
   color: var(--action);
 }

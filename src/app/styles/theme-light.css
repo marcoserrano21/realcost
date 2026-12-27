@@ -1,11 +1,3 @@
-html.light .digit-reel-num,
-html.light .digit-reel-unit,
-html.light .digit-reel-gap {
-  background: none;
-  color: var(--foreground);
-  -webkit-text-fill-color: var(--foreground);
-}
-
 /* Explicit light theme (class-driven so Settings toggle works) */
 html.light {
   color-scheme: light;
@@ -88,7 +80,6 @@ html.light .cash-amount-field,
 html.light .unit-compact-input,
 html.light .select-field,
 html.light .history-controls,
-html.light .history-filter-card,
 html.light .settings-section,
 html.light .settings-accordion,
 html.light .settings-link-list,
@@ -101,7 +92,6 @@ html.light .chip,
 html.light .choice-chip,
 html.light .share-accordion-trigger,
 html.light .secondary-action,
-html.light .compact-select-trigger,
 html.light .rate-estimator-trigger,
 html.light .rate-estimator-card,
 html.light .rate-estimator-result,

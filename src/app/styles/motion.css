@@ -3,77 +3,24 @@
   animation: page-enter 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.hours-odometer-compact .hours-odometer-face {
-  display: inline-block;
-  max-width: min(100%, 18rem);
-  overflow-wrap: anywhere;
-  word-break: break-word;
-  line-height: 1.05;
-}
-
-.hours-odometer {
+.hours-display {
   display: inline-flex;
   justify-content: center;
   align-items: baseline;
 }
 
-.hours-odometer-face {
-  display: inline-flex;
-  align-items: baseline;
-  justify-content: center;
-  font: inherit;
-  letter-spacing: inherit;
-  font-variant-numeric: tabular-nums;
-}
-
-.digit-reel-group {
-  display: inline-flex;
-  align-items: baseline;
-}
-
-.digit-reel {
+.hours-value {
   display: inline-block;
-  width: 0.62em;
-  height: 1em;
-  overflow: hidden;
-  vertical-align: baseline;
-  position: relative;
+  animation: hours-fade-in 180ms ease both;
 }
 
-.digit-reel-strip {
-  display: flex;
-  flex-direction: column;
-  will-change: transform;
-  transition-property: transform;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.digit-reel-num,
-.digit-reel-unit,
-.digit-reel-gap {
-  background: linear-gradient(180deg, #ffffff 10%, #c7d4ff 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  -webkit-text-fill-color: transparent;
-}
-
-.digit-reel-num {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 1em;
-  font: inherit;
-  font-variant-numeric: tabular-nums;
-}
-
-.digit-reel-unit {
-  display: inline-block;
-  margin-left: 0.02em;
-}
-
-.digit-reel-gap {
-  display: inline-block;
+@keyframes hours-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Fields-first stagger: appear after height starts opening */

@@ -10,7 +10,7 @@ import {
   setDraftPrice,
   setUnits,
 } from "@/lib/storage";
-import type { Choice, PurchaseCategory } from "@/lib/storage";
+import type { Choice } from "@/lib/storage";
 import { getDecisionCopy } from "@/lib/copy";
 import { bandLabel, encodeComparison, hoursToBand, newShareId, shareText } from "@/lib/sharing";
 import { shareLink } from "@/lib/nativeShare";
@@ -20,20 +20,17 @@ import { triggerHaptic } from "@/lib/haptics";
 import {
   useDisplayName,
   useDraftPrice,
-  usePersonalization,
   useUnits,
 } from "@/lib/useLocalData";
 import UnitsSetup from "@/components/UnitsSetup";
 import ResultCard from "@/components/ResultCard";
 import DecisionSheet from "@/components/DecisionSheet";
-import CategoryPicker from "@/components/CategoryPicker";
 import ShareCard from "@/components/ShareCard";
 import CashAmountField from "@/components/CashAmountField";
 import ScreenHeader from "@/components/ScreenHeader";
 import BounceLoader from "@/components/BounceLoader";
 import CopyConfirm from "@/components/CopyConfirm";
 import ShareFeedbackNote from "@/components/ShareFeedbackNote";
-import { PURCHASE_CATEGORY_OPTIONS } from "@/lib/personalizationOptions";
 
 const CLEAR_FADE_MS = 720;
 const STACK_VISIBLE_DELAY_MS = 280;
@@ -53,7 +50,6 @@ function revealStyle(index: number): CSSProperties {
 export default function Home() {
   const units = useUnits();
   const name = useDisplayName();
-  const personalization = usePersonalization();
   const price = useDraftPrice();
   const [lockedChoice, setLockedChoice] = useState<Choice | null>(null);
   const [activeShareButton, setActiveShareButton] = useState<{
@@ -66,8 +62,6 @@ export default function Home() {
     hours: number;
     price: number;
   } | null>(null);
-  const [category, setCategory] = useState<PurchaseCategory | null>(null);
-  const [customCategory, setCustomCategory] = useState("");
   const [cardEntered, setCardEntered] = useState(false);
   const [stackVisible, setStackVisible] = useState(false);
   const [resultsVisible, setResultsVisible] = useState(false);
@@ -186,10 +180,6 @@ export default function Home() {
   const displayResult = hasPrice && liveResult ? liveResult : held?.result ?? null;
   const slotOpen = cardEntered && !resultsLeaving && Boolean(displayResult);
 
-  const categoryLabel =
-    category === "others"
-      ? customCategory.trim() || "Other"
-      : PURCHASE_CATEGORY_OPTIONS.find((option) => option.value === category)?.label;
   const decisionCommitted = lockedChoice !== null;
   const dinnerLabel = units.dinnerLabel?.trim() || "dinner";
 
@@ -200,8 +190,6 @@ export default function Home() {
       hours: liveResult.hours,
       choice: c,
       timestamp,
-      category: category ?? undefined,
-      categoryLabel: categoryLabel,
     });
     setLockedChoice(c);
     setRevealDone(true);
@@ -209,8 +197,7 @@ export default function Home() {
     setActiveDecision({ choice: c, hours: liveResult.hours, price: priceNum });
     triggerHaptic(10);
     track(
-      c === "bought" ? "decision_bought" : c === "skipped" ? "decision_skipped" : "decision_thinking",
-      { has_category: Boolean(category) }
+      c === "bought" ? "decision_bought" : c === "skipped" ? "decision_skipped" : "decision_thinking"
     );
   };
 
@@ -347,7 +334,6 @@ export default function Home() {
                     price={displayPrice}
                     result={displayResult}
                     label={name || undefined}
-                    categoryLabel={categoryLabel}
                     dinnerLabel={dinnerLabel}
                   />
                 </div>
@@ -432,19 +418,7 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="home-reveal-item" data-collapse="secondary" style={revealStyle(3)}>
-                  <CategoryPicker
-                    category={category}
-                    customLabel={customCategory}
-                    onCategoryChange={(value) => {
-                      setCategory(value);
-                      if (value) track("category_selected", { category: value });
-                    }}
-                    onCustomLabelChange={setCustomCategory}
-                  />
-                </div>
-
-                <div className="home-reveal-item home-share-card-item" data-collapse="secondary" style={revealStyle(4)}>
+                <div className="home-reveal-item home-share-card-item" data-collapse="secondary" style={revealStyle(3)}>
                   <div className="share-motion w-full">
                     <ShareCard hours={displayResult.hours} />
                   </div>
@@ -467,7 +441,6 @@ export default function Home() {
           }}
           {...getDecisionCopy(
             activeDecision.choice,
-            personalization.tone,
             activeDecision.hours,
             activeDecision.price,
             getWeekSummary().skippedHours

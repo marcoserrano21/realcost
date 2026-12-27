@@ -1,35 +1,32 @@
 "use client";
 
-import { formatDinners, formatMoney, formatShifts } from "@/lib/calc";
+import { formatDinners, formatHours, formatMoney, formatShifts } from "@/lib/calc";
 import type { RealCostResult } from "@/lib/calc";
-import HoursOdometer from "@/components/HoursOdometer";
 import LifeSpanGloss from "@/components/LifeSpanGloss";
 
 export default function ResultCard({
   price,
   result,
   label,
-  categoryLabel,
   dinnerLabel,
 }: {
   price: number;
   result: RealCostResult;
   label?: string;
-  categoryLabel?: string;
   dinnerLabel?: string;
 }) {
   const dinnerName = dinnerLabel ?? "dinner";
+  const hoursLabel = formatHours(result.hours);
 
   return (
     <div className="result-card">
       <span className="text-[var(--subtle)] text-sm tracking-wide result-price-soft">{formatMoney(price)}</span>
-      {categoryLabel ? (
-        <span className="text-[var(--champagne)] text-xs font-semibold tracking-wide uppercase">
-          {categoryLabel}
-        </span>
-      ) : null}
 
-      <HoursOdometer hours={result.hours} className="result-hours mt-2" />
+      <span className="hours-display mt-2" aria-live="polite" aria-atomic="true">
+        <span key={hoursLabel} className="result-hours hours-value">
+          {hoursLabel}
+        </span>
+      </span>
       <span className="text-[var(--subtle)] text-sm">
         {label ? `of ${label}'s work` : "of your work"}
       </span>

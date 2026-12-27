@@ -214,12 +214,6 @@
   min-height: 0;
 }
 
-@media (max-width: 360px) {
-  .history-filter-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .share-challenge-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
