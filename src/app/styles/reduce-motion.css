@@ -12,8 +12,18 @@ html[data-reduce-motion="true"] *::after {
   animation-iteration-count: 1 !important;
 }
 
-html[data-reduce-motion="true"] .pressable:active:not(:disabled) {
-  transform: none;
+html[data-reduce-motion="true"] .pressable:active:not(:disabled),
+html[data-reduce-motion="true"] .tab-item:active {
+  transform: none !important;
+}
+
+html[data-reduce-motion="true"] .tab-bar,
+html[data-reduce-motion="true"] .tab-capsule,
+html[data-reduce-motion="true"] .tab-item,
+html[data-reduce-motion="true"] .tab-label,
+html[data-reduce-motion="true"] .rate-estimator-card {
+  transition: none !important;
+  animation: none !important;
 }
 
 html[data-reduce-motion="true"] .home-reveal-stack.is-decided .home-reveal-item[data-collapse="secondary"],

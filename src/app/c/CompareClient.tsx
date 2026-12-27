@@ -20,11 +20,30 @@ import { formatShareFeedback, type ShareFeedback } from "@/lib/shareFeedback";
 import { track } from "@/lib/analytics";
 import { sanitizeDecimalInput } from "@/lib/numericInput";
 import { triggerHaptic } from "@/lib/haptics";
+import {
+  buildRevealHistoryState,
+  clearRevealHistoryState,
+  isRevealHistoryState,
+  shouldRevealFromHistoryState,
+} from "@/lib/compareHistory";
 import HoursOdometer from "@/components/HoursOdometer";
 import LifeSpanGloss from "@/components/LifeSpanGloss";
 import PageEnter from "@/components/PageEnter";
 import CopyConfirm from "@/components/CopyConfirm";
 import ShareFeedbackNote from "@/components/ShareFeedbackNote";
+
+function CompareBrandBar() {
+  return (
+    <header className="compare-brand-bar">
+      <Link href="/" className="compare-brand-link" aria-label="RealCost — go to Home">
+        <span className="brand-wordmark">RealCost</span>
+      </Link>
+      <Link href="/" className="compare-escape-link pressable">
+        Home
+      </Link>
+    </header>
+  );
+}
 
 export default function CompareClient() {
   const router = useRouter();
@@ -46,6 +65,7 @@ export default function CompareClient() {
   const [reacted, setReacted] = useState(false);
   const buttonTimerRef = useRef<number | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
+  const canRevealRef = useRef(false);
   const tone = usePersonalization().tone;
   const comparisons = useComparisonLog();
   const storedUnits = useUnits();
@@ -102,6 +122,26 @@ export default function CompareClient() {
     ? computeRealCost(price, { hourlyWage: wageNum, shiftHours: 8, dinnerCost: 25 })
     : null;
 
+  useEffect(() => {
+    canRevealRef.current = canReveal;
+  }, [canReveal]);
+
+  useEffect(() => {
+    if (isRevealHistoryState(window.history.state) && !canRevealRef.current) {
+      window.history.replaceState(clearRevealHistoryState(window.history.state), "", window.location.href);
+    }
+    const onPopState = (event: PopStateEvent) => {
+      const nextRevealed = shouldRevealFromHistoryState(event.state, canRevealRef.current);
+      setRevealed(nextRevealed);
+      if (!nextRevealed) {
+        setShareFeedback(null);
+        setActiveShareButton(null);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
   const onWageChange = (raw: string) => setWageInput(sanitizeDecimalInput(raw));
 
   const handleReveal = () => {
@@ -122,6 +162,9 @@ export default function CompareClient() {
     });
     track("recipient_calculation_completed");
     triggerHaptic([8, 30, 12]);
+    if (!isRevealHistoryState(window.history.state)) {
+      window.history.pushState(buildRevealHistoryState(window.history.state), "", window.location.href);
+    }
     setRevealed(true);
   };
 
@@ -207,45 +250,60 @@ export default function CompareClient() {
 
   if (!decoded) {
     return (
-      <main className="screen-shell screen-shell-center">
-        <p className="text-[var(--subtle)] text-sm text-center max-w-xs">
-          This link looks broken. Ask them to resend it.
-        </p>
-        <Link href="/" className="primary-action pressable">
-          Try your own price
-        </Link>
+      <main className="screen-shell compare-shell">
+        <PageEnter className="w-full max-w-sm flex flex-col items-center gap-6 compare-stage">
+          <CompareBrandBar />
+          <div className="flex flex-col items-center gap-4 text-center">
+            <p className="text-[var(--subtle)] text-sm text-center max-w-xs">
+              This link looks broken. Ask them to resend it.
+            </p>
+            <Link href="/" className="primary-action pressable">
+              Try your own price
+            </Link>
+          </div>
+        </PageEnter>
       </main>
     );
   }
 
   if (isReply) {
     return (
-      <main className="screen-shell screen-shell-center">
-        <PageEnter className="w-full max-w-sm flex flex-col items-center gap-4 text-center">
-          <h1 className="brand-wordmark text-xl">Reaction received</h1>
-          <p className={`text-[var(--muted)] text-sm${reactionBanner ? " reaction-banner" : ""}`}>
-            {reactionBanner ?? "Updating your Shared list…"}
-          </p>
-          <Link href="/feed" className="primary-action pressable w-full">
-            Open Shared
-          </Link>
-          <Link href="/" className="link-action">
-            Back to Home
-          </Link>
+      <main className="screen-shell compare-shell">
+        <PageEnter className="w-full max-w-sm flex flex-col items-center gap-6 compare-stage">
+          <CompareBrandBar />
+          <div className="w-full flex flex-col items-center gap-4 text-center">
+            <h1 className="brand-wordmark text-xl">Reaction received</h1>
+            <p className={`text-[var(--muted)] text-sm${reactionBanner ? " reaction-banner" : ""}`}>
+              {reactionBanner ?? "Updating your Shared list…"}
+            </p>
+            <Link href="/feed" className="primary-action pressable w-full">
+              Open Shared
+            </Link>
+            <Link href="/" className="link-action">
+              Back to Home
+            </Link>
+          </div>
         </PageEnter>
       </main>
     );
   }
 
   return (
-    <main className="screen-shell screen-shell-center gap-6">
-      <PageEnter className="w-full max-w-sm flex flex-col items-center gap-6 compare-ritual">
+    <main className="screen-shell compare-shell">
+      <PageEnter className="w-full max-w-sm flex flex-col items-center gap-6 compare-ritual compare-stage">
+        <CompareBrandBar />
+        {!revealed ? (
+          <p className="compare-about">
+            <span className="compare-about-title">What is RealCost?</span>{" "}
+            Turn any price into hours of your work, privately on your device.
+          </p>
+        ) : null}
         <div className="flex flex-col items-center gap-2 text-center max-w-sm">
           <p className="compare-ritual-price tabular-nums">{formatMoney(price)}</p>
           <p className="text-[var(--muted)] text-sm">What does this cost in hours of your life?</p>
           {senderBandLabel ? (
             <p className="text-[var(--foreground)] text-sm font-medium">
-              It cost them {senderBandLabel}.
+              It cost them{" "}{senderBandLabel}.
             </p>
           ) : null}
           {!revealed ? (
@@ -294,9 +352,8 @@ export default function CompareClient() {
               </p>
             ) : null}
           </div>
-        ) : (
-          myResult && (
-            <>
+        ) : myResult ? (
+          <>
               <div className="compare-ritual-reveal w-full flex flex-col items-center gap-3">
                 <HoursOdometer hours={myResult.hours} className="result-hours" />
                 <span className="text-[var(--subtle)] text-sm">of your work</span>
@@ -372,8 +429,27 @@ export default function CompareClient() {
               <Link href="/" className="link-action">
                 Try your own price
               </Link>
-            </>
-          )
+          </>
+        ) : (
+          <div className="flex flex-col gap-3 w-full max-w-sm items-center">
+            <div className="money-field w-full">
+              <span aria-hidden="true">$</span>
+              <input
+                inputMode="decimal"
+                placeholder="e.g. 20"
+                aria-label="Edit your hourly take-home rate"
+                value={wage}
+                onChange={(e) => onWageChange(e.target.value)}
+              />
+              <span>/ hr</span>
+            </div>
+            <p className="field-hint text-center" aria-live="polite">
+              Enter an hourly rate above $0 to see your hours.
+            </p>
+            <Link href="/" className="link-action">
+              Try your own price
+            </Link>
+          </div>
         )}
       </PageEnter>
     </main>

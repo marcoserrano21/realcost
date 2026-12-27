@@ -10,6 +10,7 @@ import {
   type WageBucketId,
 } from "@/lib/wageBuckets";
 import OnboardingCostPreview from "@/components/OnboardingCostPreview";
+import RateEstimator from "@/components/RateEstimator";
 import { track } from "@/lib/analytics";
 import { triggerHaptic } from "@/lib/haptics";
 import { sanitizeDecimalInput } from "@/lib/numericInput";
@@ -166,6 +167,14 @@ export default function UnitsSetup({
                 />
                 <span>/ hr</span>
               </div>
+              <RateEstimator
+                idPrefix="onboarding-rate"
+                onApply={(formatted) => {
+                  triggerHaptic();
+                  setBucket("custom");
+                  setWage(formatted);
+                }}
+              />
               <p className="field-note" id="wage-note">
                 No account. No bank link. Sharing only sends a price and an hours range, never this
                 rate. Personalize later in Settings if you want.
