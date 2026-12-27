@@ -397,6 +397,10 @@ html.dark {
     background: ButtonFace;
   }
 
+  .tab-capsule {
+    display: none;
+  }
+
   .chip-selected,
   .choice-chip-active,
   .tab-item-active,

@@ -14,6 +14,7 @@ import {
 import { useDisplayName, usePersonalization, useUnits } from "@/lib/useLocalData";
 import type { SpendingFocus, Tone } from "@/lib/storage";
 import PersonalizationFields from "@/components/PersonalizationFields";
+import RateEstimator from "@/components/RateEstimator";
 import UnitPresetFields from "@/components/UnitPresetFields";
 import AppearanceControls from "@/components/AppearanceControls";
 import { AnalyticsChoiceControl } from "@/components/AnalyticsConsent";
@@ -133,6 +134,13 @@ function SettingsForm({ seed }: { seed: Baseline }) {
             />
             <span>/ hr</span>
           </div>
+          <RateEstimator
+            idPrefix="settings-rate"
+            compact
+            onApply={(formatted) => {
+              setWage(formatted);
+            }}
+          />
           <label className="field-label" htmlFor="settings-name">
             Name <span style={{ color: "var(--subtle)", fontWeight: 400 }}>(optional)</span>
           </label>

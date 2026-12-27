@@ -322,3 +322,115 @@
   color: var(--subtle);
   opacity: 0.7;
 }
+
+/* Optional "Estimate my rate" helper (onboarding + Settings) */
+.rate-estimator {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.rate-estimator-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: var(--action);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+  background: color-mix(in srgb, var(--action) 7%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.rate-estimator-trigger:hover {
+  background: color-mix(in srgb, var(--action) 11%, transparent);
+}
+
+.rate-estimator-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  background: color-mix(in srgb, var(--surface-raised) 88%, var(--background));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  animation: decision-fade 180ms ease;
+}
+
+.rate-estimator-compact .rate-estimator-card {
+  padding: 12px;
+}
+
+.rate-estimator-guidance {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
+.rate-estimator-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.rate-estimator-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 340px) {
+  .rate-estimator-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.rate-estimator-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.rate-estimator-value {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.rate-estimator-value strong {
+  color: var(--foreground);
+  font-weight: 650;
+}
+
+.rate-estimator-note {
+  margin: 0;
+  color: var(--subtle);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.rate-estimator-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rate-estimator-actions .primary-action,
+.rate-estimator-actions .secondary-action {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 0.85rem;
+}

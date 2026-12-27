@@ -1,7 +1,7 @@
 /** Shared stroke-based SVG icons, 24x24 viewBox, no emoji per design system rules. */
 import type { Choice } from "@/lib/storage";
 
-type IconProps = { className?: string };
+type IconProps = { className?: string; active?: boolean };
 
 export function BoughtIcon({ className }: IconProps) {
   return (
@@ -36,44 +36,80 @@ export const CHOICE_ICONS: Record<Choice, (props: IconProps) => React.ReactEleme
   skipped: SkippedIcon,
 };
 
-export function HomeIcon({ className }: IconProps) {
+export function HomeIcon({ className, active }: IconProps) {
+  const sw = active ? "2" : "1.6";
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M4.5 11.25 12 4.5l7.5 6.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M6.25 9.75V19a.75.75 0 0 0 .75.75h3.25v-4.5a1.75 1.75 0 0 1 3.5 0v4.5H17a.75.75 0 0 0 .75-.75V9.75" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M6.25 9.75V19a.75.75 0 0 0 .75.75h3.25v-4.5a1.75 1.75 0 0 1 3.5 0v4.5H17a.75.75 0 0 0 .75-.75V9.75L12 4.5 6.25 9.75Z"
+        fill={active ? "currentColor" : "none"}
+        fillOpacity={active ? "0.22" : undefined}
+        stroke="currentColor"
+        strokeWidth={sw}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M4.5 11.25 12 4.5l7.5 6.75" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-export function FeedIcon({ className }: IconProps) {
+export function FeedIcon({ className, active }: IconProps) {
+  const sw = active ? "2" : "1.6";
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M7 8.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M17 15.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" stroke="currentColor" strokeWidth="1.6" />
-      <path d="M9.5 6.75h2.75a3 3 0 0 1 3 3V10M14.5 17.25h-2.75a3 3 0 0 1-3-3v-.25" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="m13.5 8 1.75 1.75L13.5 11.5M10.5 16l-1.75-1.75L10.5 12.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M7 8.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+        fill={active ? "currentColor" : "none"}
+        fillOpacity={active ? "0.26" : undefined}
+        stroke="currentColor"
+        strokeWidth={sw}
+      />
+      <path
+        d="M17 15.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"
+        fill={active ? "currentColor" : "none"}
+        fillOpacity={active ? "0.26" : undefined}
+        stroke="currentColor"
+        strokeWidth={sw}
+      />
+      <path d="M9.5 6.75h2.75a3 3 0 0 1 3 3V10M14.5 17.25h-2.75a3 3 0 0 1-3-3v-.25" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" />
+      <path d="m13.5 8 1.75 1.75L13.5 11.5M10.5 16l-1.75-1.75L10.5 12.5" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-export function HistoryIcon({ className }: IconProps) {
+export function HistoryIcon({ className, active }: IconProps) {
+  const sw = active ? "2" : "1.6";
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M4.25 4.75v3.5h3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M12 8.25V12l2.75 1.65" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+      {active ? <circle cx="12" cy="12" r="7.5" fill="currentColor" fillOpacity="0.2" /> : null}
+      <path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" />
+      <path d="M4.25 4.75v3.5h3.5" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 8.25V12l2.75 1.65" stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-export function SettingsIcon({ className }: IconProps) {
+export function SettingsIcon({ className, active }: IconProps) {
+  const innerSw = active ? "2" : "1.6";
+  const outerSw = active ? "1.8" : "1.4";
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="2.75" stroke="currentColor" strokeWidth="1.6" />
+      <circle
+        cx="12"
+        cy="12"
+        r="2.75"
+        fill={active ? "currentColor" : "none"}
+        fillOpacity={active ? "0.35" : undefined}
+        stroke="currentColor"
+        strokeWidth={innerSw}
+      />
       <path
         d="M19.4 13.4a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V19.5a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H4.5a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H10.5a1.65 1.65 0 0 0 1-1.51V4.5a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V10.5a1.65 1.65 0 0 0 1.51 1H19.5a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+        fill={active ? "currentColor" : "none"}
+        fillOpacity={active ? "0.18" : undefined}
         stroke="currentColor"
-        strokeWidth="1.4"
+        strokeWidth={outerSw}
         strokeLinejoin="round"
       />
     </svg>

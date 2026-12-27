@@ -1,3 +1,60 @@
+.compare-shell {
+  padding-top: 1.5rem;
+}
+
+.compare-stage {
+  margin-block: auto;
+}
+
+.compare-brand-bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.compare-brand-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.compare-escape-link {
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--surface-raised) 72%, transparent);
+  border: 1px solid var(--border);
+}
+
+.compare-escape-link:hover {
+  color: var(--foreground);
+}
+
+.compare-about {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+  text-align: center;
+  max-width: 34ch;
+}
+
+.compare-about-title {
+  color: var(--foreground);
+  font-weight: 600;
+  margin-right: 4px;
+}
+
 .compare-ritual-price {
   margin: 0;
   font-family: var(--font-heading);

@@ -312,9 +312,9 @@ export default function Home() {
   };
 
   return (
-    <main className="screen-shell">
+    <main className="screen-shell home-shell">
       <div className="home-stage w-full max-w-sm flex flex-col items-center">
-        <div className="home-hero flex flex-col items-center gap-6 w-full">
+        <div className={`home-hero flex flex-col items-center w-full${hasPrice ? " has-price" : ""}`}>
           <WeeklyStreak streak={streak} compactTop />
 
           <ScreenHeader title="RealCost" kicker="What are you thinking about buying?" />
@@ -366,6 +366,7 @@ export default function Home() {
 
                 <div
                   className="home-reveal-item"
+                  data-collapse="chips"
                   style={revealStyle(1)}
                   onAnimationEnd={(event: AnimationEvent<HTMLDivElement>) => {
                     if (event.target !== event.currentTarget) return;
@@ -373,6 +374,39 @@ export default function Home() {
                     setRevealDone(true);
                   }}
                 >
+                  <div className="flex flex-col gap-2 w-full max-w-sm">
+                    <div className="flex gap-2 w-full" role="group" aria-label="Log this decision once">
+                      {(["bought", "thinking", "skipped"] as const).map((c) => {
+                        const isActive = lockedChoice === c;
+                        const isLockedOut = decisionCommitted && !isActive;
+                        const emphasizeSkipped =
+                          c === "skipped" && !decisionCommitted && (displayResult?.hours ?? 0) >= 4;
+                        return (
+                          <button
+                            key={c}
+                            type="button"
+                            disabled={decisionCommitted || resultsLeaving}
+                            aria-pressed={isActive}
+                            aria-disabled={decisionCommitted}
+                            onClick={() => handleChoice(c, Date.now())}
+                            className={`choice-chip choice-chip-${c} pressable${isActive ? " choice-chip-active" : ""}${
+                              isLockedOut ? " choice-chip-locked" : ""
+                            }${emphasizeSkipped ? " choice-chip-emphasize" : ""}`}
+                          >
+                            {c === "bought" ? "Bought it" : c === "thinking" ? "Still thinking" : "Skipped it"}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {decisionCommitted ? (
+                      <p className="text-xs text-[var(--subtle)] text-center" style={{ margin: 0 }}>
+                        Saved to History. Tap a card there to change the decision.
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="home-reveal-item" style={revealStyle(2)}>
                   <div className="flex flex-col gap-2 w-full">
                     <button
                       ref={sendButtonRef}
@@ -409,7 +443,8 @@ export default function Home() {
                     <ShareFeedbackNote feedback={shareFeedback} />
                   </div>
                 </div>
-                <div className="home-reveal-item" data-collapse="secondary" style={revealStyle(2)}>
+
+                <div className="home-reveal-item" data-collapse="secondary" style={revealStyle(3)}>
                   <CategoryPicker
                     category={category}
                     customLabel={customCategory}
@@ -421,40 +456,7 @@ export default function Home() {
                   />
                 </div>
 
-                <div className="home-reveal-item" data-collapse="chips" style={revealStyle(3)}>
-                  <div className="flex flex-col gap-2 w-full max-w-sm">
-                    <div className="flex gap-2 w-full" role="group" aria-label="Log this decision once">
-                      {(["bought", "thinking", "skipped"] as const).map((c) => {
-                        const isActive = lockedChoice === c;
-                        const isLockedOut = decisionCommitted && !isActive;
-                        const emphasizeSkipped =
-                          c === "skipped" && !decisionCommitted && (displayResult?.hours ?? 0) >= 4;
-                        return (
-                          <button
-                            key={c}
-                            type="button"
-                            disabled={decisionCommitted || resultsLeaving}
-                            aria-pressed={isActive}
-                            aria-disabled={decisionCommitted}
-                            onClick={() => handleChoice(c, Date.now())}
-                            className={`choice-chip choice-chip-${c} pressable${isActive ? " choice-chip-active" : ""}${
-                              isLockedOut ? " choice-chip-locked" : ""
-                            }${emphasizeSkipped ? " choice-chip-emphasize" : ""}`}
-                          >
-                            {c === "bought" ? "Bought it" : c === "thinking" ? "Still thinking" : "Skipped it"}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {decisionCommitted ? (
-                      <p className="text-xs text-[var(--subtle)] text-center" style={{ margin: 0 }}>
-                        Saved to History. Tap a card there to change the decision.
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-
-                <div className="home-reveal-item" data-collapse="secondary" style={revealStyle(4)}>
+                <div className="home-reveal-item home-share-card-item" data-collapse="secondary" style={revealStyle(4)}>
                   <div className="share-motion w-full">
                     <ShareCard hours={displayResult.hours} />
                   </div>

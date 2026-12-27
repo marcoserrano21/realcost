@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
 import TabBar from "@/components/TabBar";
+import DesktopShell from "@/components/DesktopShell";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import AnalyticsConsent from "@/components/AnalyticsConsent";
 import { cn } from "@/lib/utils";
@@ -58,7 +59,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-full flex flex-col font-sans" style={{ fontFamily: "var(--font-outfit), Outfit, system-ui, sans-serif" }}>
         <PreferencesProvider>
-          {children}
+          <DesktopShell>{children}</DesktopShell>
           <TabBar />
           <AnalyticsConsent />
         </PreferencesProvider>
