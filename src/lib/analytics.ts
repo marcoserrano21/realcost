@@ -3,8 +3,8 @@
  * Never send wages, names, or raw financial identifiers.
  *
  * Queue lives in localStorage. When NEXT_PUBLIC_ANALYTICS_ENDPOINT is set,
- * events flush via sendBeacon / fetch keepalive. Otherwise they stay local
- * and the /api/analytics sink accepts posts for future wiring.
+ * events flush via sendBeacon / fetch keepalive. Otherwise events stay local
+ * and mirror to GA4 only when consented.
  */
 
 import { sanitizeProps } from "./analyticsProps";
@@ -63,17 +63,16 @@ function writeQueue(items: QueueItem[]) {
 
 function endpoint(): string | null {
   const configured = process.env.NEXT_PUBLIC_ANALYTICS_ENDPOINT?.trim();
-  if (configured) return configured;
-  return "/api/analytics";
+  return configured || null;
 }
 
 function flushQueue() {
   if (typeof window === "undefined") return;
-  const queue = readQueue();
-  if (queue.length === 0) return;
-
   const url = endpoint();
   if (!url) return;
+
+  const queue = readQueue();
+  if (queue.length === 0) return;
 
   const body = JSON.stringify({ events: queue });
   let sent = false;

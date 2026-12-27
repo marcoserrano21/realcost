@@ -5,7 +5,6 @@ import TabBar from "@/components/TabBar";
 import DesktopShell from "@/components/DesktopShell";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import AnalyticsConsent from "@/components/AnalyticsConsent";
-import { cn } from "@/lib/utils";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -53,7 +52,7 @@ const preferenceBootScript = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={cn("h-full antialiased dark", outfit.variable)} suppressHydrationWarning>
+    <html lang="en" className={`h-full antialiased dark ${outfit.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: preferenceBootScript }} />
       </head>

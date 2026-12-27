@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { formatHours, formatMoney } from "@/lib/calc";
 import { downloadShareImage } from "@/lib/shareImage";
-import { downloadShareVideo } from "@/lib/shareVideo";
 import { aspectClassForFormat, type ShareCardFormat } from "@/lib/shareFormats";
 import { sharePosterContent } from "@/lib/sharePosterContent";
 import { track } from "@/lib/analytics";
@@ -20,12 +19,10 @@ export default function ShareCard({
 }) {
   const cardRef = useRef<HTMLElement>(null);
   const [saving, setSaving] = useState(false);
-  const [savingVideo, setSavingVideo] = useState(false);
   const [format, setFormat] = useState<ShareCardFormat>("poster45");
   const activeFormat: ShareCardFormat = variant === "hoursKept" ? "poster45" : format;
   const thumbIndex = activeFormat === "story916" ? 1 : 0;
   const content = sharePosterContent({ price, hours, variant }, { formatMoney, formatHours });
-  const videoAvailable = false;
 
   const saveImage = async () => {
     setSaving(true);
@@ -40,22 +37,6 @@ export default function ShareCard({
       if (ok) track("share_image_completed", { format: activeFormat, variant });
     } finally {
       setSaving(false);
-    }
-  };
-
-  const saveVideo = async () => {
-    setSavingVideo(true);
-    track("share_video_started", { format: activeFormat, variant });
-    try {
-      const ok = await downloadShareVideo({
-        price,
-        hours,
-        format: activeFormat,
-        variant,
-      });
-      if (ok) track("share_video_completed", { format: activeFormat, variant });
-    } finally {
-      setSavingVideo(false);
     }
   };
 
@@ -122,19 +103,9 @@ export default function ShareCard({
           <p className="share-card-cta">{content.cta}</p>
         </footer>
       </article>
-      <button type="button" className="secondary-action pressable share-save-image" onClick={() => void saveImage()} disabled={saving || savingVideo}>
+      <button type="button" className="secondary-action pressable share-save-image" onClick={() => void saveImage()} disabled={saving}>
         {saving ? "Preparing…" : "Save / share image"}
       </button>
-      {videoAvailable ? (
-        <button
-          type="button"
-          className="secondary-action pressable share-save-image"
-          onClick={() => void saveVideo()}
-          disabled={saving || savingVideo}
-        >
-          {savingVideo ? "Recording…" : "Save / share video"}
-        </button>
-      ) : null}
     </div>
   );
 }
