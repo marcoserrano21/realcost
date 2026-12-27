@@ -1,6 +1,5 @@
 import { DEFAULT_UNITS, Units } from "./calc";
 import { isHoursBandId, type HoursBandId } from "./sharing";
-import { startOfWeek } from "./week";
 import {
   clearDraftPrice as removeDraftPrice,
   getDraftPrice as readDraftPrice,
@@ -15,8 +14,6 @@ const COMPARISON_LOG_KEY = "realcost:comparisons";
 const WELCOME_SEEN_KEY = "realcost:welcome_seen";
 /** Removed share-privacy setting. Cleared on load so a stale opt-in cannot linger. */
 const LEGACY_SHARE_PRIVACY_KEY = "realcost:share_privacy";
-const A2HS_DISMISSED_KEY = "realcost:a2hs_dismissed";
-const A2HS_PEAK_KEY = "realcost:a2hs_peak";
 
 export type SpendingFocus =
   | "shopping"
@@ -234,7 +231,15 @@ export function deleteLogEntry(id: string): boolean {
   return true;
 }
 
-/** Calendar week (Mon–Sun), aligned with getPausedStreak. */
+function startOfWeek(ts: number): number {
+  const d = new Date(ts);
+  const day = (d.getDay() + 6) % 7; // Mon = 0
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - day);
+  return d.getTime();
+}
+
+/** Calendar week (Mon–Sun). */
 export function getWeekSummary(now = Date.now()) {
   const log = getLog();
   const weekStart = startOfWeek(now);
@@ -380,41 +385,6 @@ export function clearWelcomeSeen() {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(WELCOME_SEEN_KEY);
   notifyClientStore();
-}
-
-export function hasDismissedA2HS(): boolean {
-  if (typeof window === "undefined") return true;
-  return window.localStorage.getItem(A2HS_DISMISSED_KEY) === "1";
-}
-
-export function markA2HSDismissed() {
-  if (typeof window === "undefined") return;
-  window.localStorage.setItem(A2HS_DISMISSED_KEY, "1");
-  notifyClientStore();
-}
-
-export type A2HSPeakReason = "share" | "skipped";
-
-export function markA2HSPeak(reason: A2HSPeakReason) {
-  if (typeof window === "undefined") return;
-  if (!window.localStorage.getItem(A2HS_PEAK_KEY)) {
-    window.localStorage.setItem(A2HS_PEAK_KEY, reason);
-  }
-  window.dispatchEvent(new Event("realcost:a2hs-peak"));
-  notifyClientStore();
-}
-
-export function getA2HSPeak(): A2HSPeakReason | null {
-  if (typeof window === "undefined") return null;
-  const raw = window.localStorage.getItem(A2HS_PEAK_KEY);
-  if (raw === "share" || raw === "skipped") return raw;
-  return null;
-}
-
-export { isMeaningfulHoursKept, shouldShowA2HS } from "./a2hsGate";
-
-export function decisionCount(): number {
-  return getLog().length;
 }
 
 /**
