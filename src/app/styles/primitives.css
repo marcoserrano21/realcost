@@ -71,7 +71,7 @@
 
 .primary-action {
   color: var(--action-contrast);
-  background: linear-gradient(135deg, var(--action-strong), #5b86f7 60%, #6f8dff);
+  background: linear-gradient(135deg, var(--action-grad-start), var(--action-grad-mid) 55%, var(--action-grad-end));
   border: 1px solid transparent;
   box-shadow: 0 10px 28px rgb(59 110 245 / 28%);
 }
@@ -82,7 +82,7 @@
 
 .primary-action:disabled {
   cursor: not-allowed;
-  opacity: 0.45;
+  opacity: 0.58;
   box-shadow: none;
 }
 
@@ -99,7 +99,7 @@
 
 .secondary-action:disabled {
   cursor: not-allowed;
-  opacity: 0.38;
+  opacity: 0.58;
 }
 
 .privacy-dot {
@@ -288,6 +288,9 @@
 }
 
 .link-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--muted);
   font-size: 0.875rem;
   text-decoration: underline;
@@ -305,17 +308,18 @@
 .destructive-action {
   min-height: 48px;
   padding: 12px 18px;
-  color: #ef4444;
+  color: var(--destructive-text);
   font-weight: 600;
   background: transparent;
-  border: 1px solid #ef4444;
+  border: 1px solid var(--destructive-border);
   border-radius: 14px;
   cursor: pointer;
 }
 
 .destructive-action:hover {
   color: var(--action-contrast);
-  background: #ef4444;
+  background: var(--destructive-fill);
+  border-color: var(--destructive-fill);
 }
 
 .role-badge {
@@ -437,21 +441,21 @@ html.dark {
 
 .share-fallback-url {
   width: 100%;
-  font-size: 0.78rem;
+  font-size: 1rem;
   text-align: center;
 }
 
 /* GA4 consent: above tab bar, breathing space, no highlighted border */
 .ga-consent {
   position: fixed;
-  left: 12px;
-  right: 12px;
+  left: calc(12px + env(safe-area-inset-left, 0px));
+  right: calc(12px + env(safe-area-inset-right, 0px));
   bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
   z-index: 120;
   width: auto;
   max-width: 560px;
   margin-inline: auto;
-  max-height: calc(100dvh - 8rem);
+  max-height: calc(100dvh - 8rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
   box-sizing: border-box;
   display: flex;
@@ -464,7 +468,14 @@ html.dark {
   box-shadow: 0 24px 60px rgb(0 0 0 / 45%);
 }
 .ga-consent-copy { margin: 0; line-height: 1.55; color: var(--muted); }
-.ga-consent-copy a { color: var(--action); text-underline-offset: 3px; }
+.ga-consent-copy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 2px;
+  color: var(--action-text);
+  text-underline-offset: 3px;
+}
 .ga-consent-actions { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
 .ga-consent-actions button { min-height: 48px; }
 .ga-choice { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }

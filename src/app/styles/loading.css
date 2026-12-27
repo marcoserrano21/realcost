@@ -48,7 +48,15 @@
 .bounce-loader-circle-8 { animation-delay: 0.8s; }
 
 html[data-reduce-motion="true"] .bounce-loader-circle {
-  animation: none;
-  transform: none;
+  animation: none !important;
+  transform: none !important;
   opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-reduce-motion="false"]) .bounce-loader-circle {
+    animation: none !important;
+    transform: none !important;
+    opacity: 0.85;
+  }
 }

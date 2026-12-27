@@ -106,6 +106,11 @@ html[data-reduce-motion="true"] .progress-track span {
   transition: none !important;
 }
 
+html[data-reduce-motion="true"] .bounce-loader-circle {
+  animation: none !important;
+  transform: none !important;
+}
+
 /* Performance bonus for people who asked for less motion.
    A static blur does not move. The no-movement rules above are the accessibility fix. */
 html[data-reduce-motion="true"] .tab-bar,

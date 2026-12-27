@@ -7,6 +7,7 @@ import {
   benchmarkHoursForPrice,
   computeRealCost,
   formatHours,
+  formatHoursSpoken,
   formatMoney,
   REFERENCE_HOURLY_WAGE,
 } from "@/lib/calc";
@@ -248,13 +249,13 @@ export default function CompareClient() {
 
   if (!decoded) {
     return (
-      <main className="screen-shell compare-shell">
+      <main id="main-content" tabIndex={-1} className="screen-shell compare-shell">
         <PageEnter className="w-full max-w-sm flex flex-col items-center gap-6 compare-stage">
           <CompareBrandBar />
           <div className="flex flex-col items-center gap-4 text-center">
-            <p className="text-[var(--subtle)] text-sm text-center max-w-xs">
+            <h1 className="text-[var(--subtle)] text-sm text-center max-w-xs font-normal">
               This link looks broken. Ask them to resend it.
-            </p>
+            </h1>
             <Link href="/" className="primary-action pressable">
               Try your own price
             </Link>
@@ -266,7 +267,7 @@ export default function CompareClient() {
 
   if (isReply) {
     return (
-      <main className="screen-shell compare-shell">
+      <main id="main-content" tabIndex={-1} className="screen-shell compare-shell">
         <PageEnter className="w-full max-w-sm flex flex-col items-center gap-6 compare-stage">
           <CompareBrandBar />
           <div className="w-full flex flex-col items-center gap-4 text-center">
@@ -287,7 +288,7 @@ export default function CompareClient() {
   }
 
   return (
-    <main className="screen-shell compare-shell">
+    <main id="main-content" tabIndex={-1} className="screen-shell compare-shell">
       <PageEnter className="w-full max-w-sm flex flex-col items-center gap-6 compare-ritual compare-stage">
         <CompareBrandBar />
         {!revealed ? (
@@ -297,7 +298,7 @@ export default function CompareClient() {
           </p>
         ) : null}
         <div className="flex flex-col items-center gap-2 text-center max-w-sm">
-          <p className="compare-ritual-price tabular-nums">{formatMoney(price)}</p>
+          <h1 className="compare-ritual-price tabular-nums">{formatMoney(price)}</h1>
           <p className="text-[var(--muted)] text-sm">What does this cost in hours of your life?</p>
           {senderBandLabel ? (
             <p className="text-[var(--foreground)] text-sm font-medium">
@@ -317,6 +318,12 @@ export default function CompareClient() {
             </>
           ) : null}
         </div>
+
+        <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {revealed && myResult
+            ? `${formatMoney(price)} is ${formatHoursSpoken(myResult.hours)} of your work`
+            : ""}
+        </span>
 
         {!revealed ? (
           <div className="flex flex-col gap-3 w-full max-w-sm">
@@ -353,12 +360,12 @@ export default function CompareClient() {
         ) : myResult ? (
           <>
               <div className="compare-ritual-reveal w-full flex flex-col items-center gap-3">
-                <span className="hours-display" aria-live="polite" aria-atomic="true">
+                <span className="hours-display" aria-hidden="true">
                   <span key={formatHours(myResult.hours)} className="result-hours hours-value">
                     {formatHours(myResult.hours)}
                   </span>
                 </span>
-                <span className="text-[var(--subtle)] text-sm">of your work</span>
+                <span className="text-[var(--subtle)] text-sm" aria-hidden="true">of your work</span>
                 <LifeSpanGloss hours={myResult.hours} className="result-life-span" />
                 {senderBandLabel ? (
                   <p className="text-[var(--foreground)] text-sm text-center font-medium">

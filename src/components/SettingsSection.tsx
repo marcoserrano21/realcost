@@ -15,10 +15,10 @@ export function SettingsSection({
 }) {
   return (
     <section className="settings-section w-full">
-      <header className="settings-section-head">
+      <div className="settings-section-head">
         <h2>{title}</h2>
         {description ? <p>{description}</p> : null}
-      </header>
+      </div>
       <div className="settings-section-body">{children}</div>
       {footer ? <div className="settings-section-footer">{footer}</div> : null}
     </section>

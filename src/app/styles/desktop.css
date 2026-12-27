@@ -1,11 +1,15 @@
 /* Desktop context frame: transparent on mobile/tablet, framed app column >= 1024px */
 .desktop-frame,
 .desktop-frame-app {
-  display: contents;
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
 }
 
 .desktop-context {
   display: none;
+  visibility: hidden;
 }
 
 @media (min-width: 1024px) {
@@ -32,6 +36,7 @@
 
   .desktop-context {
     display: block;
+    visibility: visible;
     position: sticky;
     top: 4.5rem;
     padding: 1.5rem 0;

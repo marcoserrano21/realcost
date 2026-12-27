@@ -99,7 +99,7 @@ function SettingsForm({ seed }: { seed: Baseline }) {
   };
 
   return (
-    <main className="screen-shell settings-shell">
+    <main id="main-content" tabIndex={-1} className="screen-shell settings-shell">
       <PageEnter className="w-full max-w-sm flex flex-col gap-4 items-center">
         <ScreenHeader title="Settings" />
 
@@ -232,7 +232,7 @@ export default function SettingsPage() {
   const storedName = useDisplayName();
   if (units === undefined) {
     return (
-      <main className="screen-shell">
+      <main id="main-content" tabIndex={-1} className="screen-shell">
         <BounceLoader label="Loading Settings" />
       </main>
     );

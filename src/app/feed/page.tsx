@@ -80,128 +80,126 @@ function SharedCard({
   return (
     <TappableExpandCard
       open={isEditing}
+      panelId={`feed-edit-${entry.id}`}
       onToggle={onToggle}
-      ariaLabel={`${formatMoney(entry.price)} share. Tap to add a note.`}
+      ariaLabel={`${formatMoney(entry.price)} share. ${isEditing ? "Collapse" : "Expand"} to add a note.`}
       className="feed-item feed-item-tappable feed-item-compact"
       style={{ animationDelay: `${Math.min(index, 8) * 55}ms` }}
-    >
-      <div className="feed-item-row">
-        <span className={`role-badge role-badge-${entry.role}`}>
-          {entry.role === "sent" ? "Sent" : "Received"}
-        </span>
-        <span className="text-xs text-[var(--subtle)]">{relativeTime(entry.timestamp)}</span>
-      </div>
-      {entry.role === "sent" && entry.seenAt ? (
-        <p className="text-xs text-[var(--success)] mt-1">
-          Seen
-          {entry.peerBand
-            ? ` · they said ${bandLabel(entry.peerBand)}`
-            : entry.peerHours != null
-              ? ` · they said ${formatHours(entry.peerHours)}`
-              : ""}
-          {peerLabel ? ` · ${peerLabel}` : ""}
-        </p>
-      ) : entry.role === "sent" ? (
-        <p className="text-xs text-[var(--action)] mt-1">
-          Challenge pending{peerLabel ? ` · ${peerLabel}` : ""}
-        </p>
-      ) : peerLabel ? (
-        <p className="text-xs text-[var(--muted)] mt-1">From {peerLabel}</p>
-      ) : null}
-      <div className="feed-item-row">
-        <span className="text-[var(--foreground)] font-medium tabular-nums money-clip">
-          {formatMoney(entry.price)}
-        </span>
-        <span className="text-[var(--muted)] text-sm tabular-nums hours-clip">
-          {formatHours(entry.hours)} of work
-        </span>
-      </div>
-      {entry.role === "received" && entry.myRate != null && entry.myRate > 0 ? (
-        <p className="text-xs text-[var(--champagne)] mt-1 tabular-nums">
-          You entered {formatMoney(entry.myRate)}/hr
-        </p>
-      ) : null}
-      {entry.note ? <p className="text-xs text-[var(--champagne)] mt-1">{entry.note}</p> : null}
-      {entry.role === "received" && (entry.peerBand || entry.peerHours !== undefined) && (
-        <p className="text-xs text-[var(--subtle)] mt-1">
-          {peerLabel ? `${peerLabel} said` : "They said"}{" "}
-          {entry.peerBand ? bandLabel(entry.peerBand) : formatHours(entry.peerHours ?? 0)}. You said{" "}
-          {formatHours(entry.hours)}.
-        </p>
-      )}
-      <div
-        className={`history-edit-panel${isEditing ? " is-open" : ""}`}
-        onClick={(e) => e.stopPropagation()}
-        onKeyDown={(e) => e.stopPropagation()}
-      >
-        <div className="history-edit-inner feed-edit-panel feed-edit-panel-compact">
+      summary={
+        <>
+          <span className="feed-item-row">
+            <span className={`role-badge role-badge-${entry.role}`}>
+              {entry.role === "sent" ? "Sent" : "Received"}
+            </span>
+            <span className="text-xs text-[var(--subtle)]">{relativeTime(entry.timestamp)}</span>
+          </span>
+          {entry.role === "sent" && entry.seenAt ? (
+            <span className="block text-xs text-[var(--success)] mt-1">
+              Seen
+              {entry.peerBand
+                ? ` · they said ${bandLabel(entry.peerBand)}`
+                : entry.peerHours != null
+                  ? ` · they said ${formatHours(entry.peerHours)}`
+                  : ""}
+              {peerLabel ? ` · ${peerLabel}` : ""}
+            </span>
+          ) : entry.role === "sent" ? (
+            <span className="block text-xs text-[var(--action)] mt-1">
+              Challenge pending{peerLabel ? ` · ${peerLabel}` : ""}
+            </span>
+          ) : peerLabel ? (
+            <span className="block text-xs text-[var(--muted)] mt-1">From {peerLabel}</span>
+          ) : null}
+          <span className="feed-item-row">
+            <span className="text-[var(--foreground)] font-medium tabular-nums money-clip">
+              {formatMoney(entry.price)}
+            </span>
+            <span className="text-[var(--muted)] text-sm tabular-nums hours-clip">
+              {formatHours(entry.hours)} of work
+            </span>
+          </span>
           {entry.role === "received" && entry.myRate != null && entry.myRate > 0 ? (
-            <div className="edit-stagger" style={{ ["--stagger-i" as string]: 0 }}>
-              <p className="settings-inline-note" style={{ margin: 0 }}>
-                Your rate on this device:{" "}
-                <span className="tabular-nums text-[var(--champagne)]">{formatMoney(entry.myRate)}/hr</span>
-                . Never shared in links.
-              </p>
-            </div>
+            <span className="block text-xs text-[var(--champagne)] mt-1 tabular-nums">
+              You entered {formatMoney(entry.myRate)}/hr
+            </span>
           ) : null}
-          <div
-            className="edit-stagger"
-            style={{
-              ["--stagger-i" as string]:
-                entry.role === "received" && entry.myRate != null && entry.myRate > 0 ? 1 : 0,
-            }}
-          >
-            <label className="field-label" htmlFor={`edit-note-${entry.id}`}>
-              Note <span style={{ color: "var(--subtle)", fontWeight: 400 }}>(optional)</span>
-            </label>
-            <input
-              id={`edit-note-${entry.id}`}
-              className="text-field text-field-compact"
-              placeholder="e.g. weekend trip"
-              value={editNote}
-              onChange={(e) => onEditNote(e.target.value)}
-              maxLength={80}
-            />
-          </div>
-          <div
-            className="edit-stagger feed-edit-actions feed-edit-actions-icons"
-            style={{
-              ["--stagger-i" as string]:
-                entry.role === "received" && entry.myRate != null && entry.myRate > 0 ? 2 : 1,
-            }}
-          >
-            <button type="button" className="primary-action pressable" onClick={onSave}>
-              Save
-            </button>
-            <button type="button" className="secondary-action pressable" onClick={onReshare}>
-              <CopyConfirm
-                label={reshareButtonLabel || "Reshare"}
-                labels={["Reshare", "Link copied", "Shared", "Copy failed"]}
-              />
-            </button>
-            <button
-              type="button"
-              className="history-delete-icon pressable"
-              aria-label="Delete this share"
-              title="Delete"
-              onClick={onDelete}
-            >
-              <TrashIcon />
-            </button>
-          </div>
-          {reshareFeedback ? (
-            <div
-              className="edit-stagger"
-              style={{
-                ["--stagger-i" as string]:
-                  entry.role === "received" && entry.myRate != null && entry.myRate > 0 ? 3 : 2,
-              }}
-            >
-              <ShareFeedbackNote feedback={reshareFeedback} />
-            </div>
-          ) : null}
+          {entry.note ? <span className="block text-xs text-[var(--champagne)] mt-1">{entry.note}</span> : null}
+          {entry.role === "received" && (entry.peerBand || entry.peerHours !== undefined) && (
+            <span className="block text-xs text-[var(--subtle)] mt-1">
+              {peerLabel ? `${peerLabel} said` : "They said"}{" "}
+              {entry.peerBand ? bandLabel(entry.peerBand) : formatHours(entry.peerHours ?? 0)}. You said{" "}
+              {formatHours(entry.hours)}.
+            </span>
+          )}
+        </>
+      }
+      panelInnerClassName="feed-edit-panel feed-edit-panel-compact"
+    >
+      {entry.role === "received" && entry.myRate != null && entry.myRate > 0 ? (
+        <div className="edit-stagger" style={{ ["--stagger-i" as string]: 0 }}>
+          <p className="settings-inline-note" style={{ margin: 0 }}>
+            Your rate on this device:{" "}
+            <span className="tabular-nums text-[var(--champagne)]">{formatMoney(entry.myRate)}/hr</span>
+            . Never shared in links.
+          </p>
         </div>
+      ) : null}
+      <div
+        className="edit-stagger"
+        style={{
+          ["--stagger-i" as string]:
+            entry.role === "received" && entry.myRate != null && entry.myRate > 0 ? 1 : 0,
+        }}
+      >
+        <label className="field-label" htmlFor={`edit-note-${entry.id}`}>
+          Note <span style={{ color: "var(--subtle)", fontWeight: 400 }}>(optional)</span>
+        </label>
+        <input
+          id={`edit-note-${entry.id}`}
+          className="text-field text-field-compact"
+          placeholder="e.g. weekend trip"
+          value={editNote}
+          onChange={(e) => onEditNote(e.target.value)}
+          maxLength={80}
+        />
       </div>
+      <div
+        className="edit-stagger feed-edit-actions feed-edit-actions-icons"
+        style={{
+          ["--stagger-i" as string]:
+            entry.role === "received" && entry.myRate != null && entry.myRate > 0 ? 2 : 1,
+        }}
+      >
+        <button type="button" className="primary-action pressable" onClick={onSave}>
+          Save
+        </button>
+        <button type="button" className="secondary-action pressable" onClick={onReshare}>
+          <CopyConfirm
+            label={reshareButtonLabel || "Reshare"}
+            labels={["Reshare", "Link copied", "Shared", "Copy failed"]}
+          />
+        </button>
+        <button
+          type="button"
+          className="history-delete-icon pressable"
+          aria-label="Delete this share"
+          title="Delete"
+          onClick={onDelete}
+        >
+          <TrashIcon />
+        </button>
+      </div>
+      {reshareFeedback ? (
+        <div
+          className="edit-stagger"
+          style={{
+            ["--stagger-i" as string]:
+              entry.role === "received" && entry.myRate != null && entry.myRate > 0 ? 3 : 2,
+          }}
+        >
+          <ShareFeedbackNote feedback={reshareFeedback} />
+        </div>
+      ) : null}
     </TappableExpandCard>
   );
 }
@@ -276,7 +274,7 @@ export default function FeedPage() {
 
   if (units === undefined) {
     return (
-      <main className="screen-shell">
+      <main id="main-content" tabIndex={-1} className="screen-shell">
         <BounceLoader label="Loading Shared" />
       </main>
     );
@@ -284,7 +282,8 @@ export default function FeedPage() {
 
   if (units === null) {
     return (
-      <main className="screen-shell screen-shell-center text-center">
+      <main id="main-content" tabIndex={-1} className="screen-shell screen-shell-center text-center">
+        <ScreenHeader title="Shared" />
         <p className="text-[var(--muted)] text-sm max-w-xs">
           Finish setting up RealCost first.{" "}
           <Link href="/" className="link-action">
@@ -414,7 +413,7 @@ export default function FeedPage() {
   };
 
   return (
-    <main className="screen-shell">
+    <main id="main-content" tabIndex={-1} className="screen-shell">
       <PageEnter className="w-full max-w-sm flex flex-col gap-5 items-center">
         <ScreenHeader title="Shared" kicker="Prices you sent, and replies you open here." />
 

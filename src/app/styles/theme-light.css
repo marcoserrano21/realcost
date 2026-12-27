@@ -8,8 +8,12 @@ html.light {
   --border: #cfd5e6;
   --muted: #3f4658;
   --subtle: #5b6478;
-  --action: #2f5de8;
+  --action: #2450c8;
   --action-strong: #2f5de8;
+  --action-grad-start: #2450c8;
+  --action-grad-mid: #2a57d8;
+  --action-grad-end: #2f5de8;
+  --action-text: #1e45b8;
   --focus: #2f5de8;
   --champagne: #8a6635;
   --gradient-aurora: radial-gradient(120% 80% at 10% 0%, rgb(47 93 232 / 16%), transparent 55%),
@@ -43,6 +47,10 @@ html.light {
   --muted-foreground: #5b6478;
   --accent: #e8eefc;
   --accent-foreground: #12131a;
+  --destructive: #b91c1c;
+  --destructive-text: #b91c1c;
+  --destructive-border: #dc2626;
+  --destructive-fill: #b91c1c;
   --input: #cfd5e6;
   --ring: #2f5de8;
   --sidebar: #ffffff;

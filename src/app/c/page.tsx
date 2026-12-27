@@ -25,7 +25,7 @@ export default function ComparePage() {
   return (
     <Suspense
       fallback={
-        <main className="screen-shell">
+        <main id="main-content" tabIndex={-1} className="screen-shell">
           <BounceLoader label="Loading" />
         </main>
       }

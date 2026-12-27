@@ -73,6 +73,10 @@
 }
 
 .compare-ritual details summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 2px;
   list-style: none;
 }
 

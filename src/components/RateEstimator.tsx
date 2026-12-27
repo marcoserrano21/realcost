@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   estimateHourlyRate,
   formatEstimatedRateLabel,
@@ -11,6 +11,7 @@ import {
   type RateEstimateMode,
 } from "@/lib/rateEstimator";
 import { sanitizeDecimalInput, sanitizeIntegerInput } from "@/lib/numericInput";
+import { nextRadioIndex } from "@/lib/rovingRadio";
 
 export default function RateEstimator({
   idPrefix,
@@ -22,6 +23,7 @@ export default function RateEstimator({
   compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const modeRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [mode, setMode] = useState<RateEstimateMode>("salaried");
   const [annualPay, setAnnualPay] = useState("");
   const [hoursPerWeek, setHoursPerWeek] = useState(String(RATE_ESTIMATE_MODES[0].hoursPerWeek));
@@ -84,18 +86,33 @@ export default function RateEstimator({
 
       {open ? (
         <div id={panelId} className="rate-estimator-card">
-          <div className="segmented" role="group" aria-label="Income type">
-            {RATE_ESTIMATE_MODES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                className={`segmented-item pressable${mode === item.id ? " is-active" : ""}`}
-                aria-pressed={mode === item.id}
-                onClick={() => selectMode(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
+          <div className="segmented" role="radiogroup" aria-label="Income type">
+            {RATE_ESTIMATE_MODES.map((item, index) => {
+              const active = mode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  ref={(el) => {
+                    modeRefs.current[index] = el;
+                  }}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  tabIndex={active ? 0 : -1}
+                  className={`segmented-item pressable${active ? " is-active" : ""}`}
+                  onClick={() => selectMode(item.id)}
+                  onKeyDown={(e) => {
+                    const next = nextRadioIndex(e.key, index, RATE_ESTIMATE_MODES.length);
+                    if (next == null) return;
+                    e.preventDefault();
+                    selectMode(RATE_ESTIMATE_MODES[next].id);
+                    modeRefs.current[next]?.focus();
+                  }}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
 
           <p className="rate-estimator-guidance">{modeConfig.guidance}</p>

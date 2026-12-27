@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type AnimationEvent, type RefObject } from "react";
 import type { Choice } from "@/lib/storage";
+import { trapFocusKeyDown } from "@/lib/focusTrap";
 import { CHOICE_ICONS } from "@/components/icons";
 
 const DECISION_EXIT_MS = 180;
@@ -39,6 +40,7 @@ export default function DecisionSheet({
   /** Used when the choice chip that opened the sheet can no longer take focus. */
   returnFocusRef?: RefObject<HTMLButtonElement | null>;
 }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const primaryRef = useRef<HTMLButtonElement>(null);
   const shareRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -89,7 +91,13 @@ export default function DecisionSheet({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") requestCloseRef.current();
+      if (event.key === "Escape") {
+        requestCloseRef.current();
+        return;
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        trapFocusKeyDown(event, dialogRef.current);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -110,6 +118,8 @@ export default function DecisionSheet({
       onClick={requestClose}
     >
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className={`decision-sheet decision-sheet-${choice}`}
         role="dialog"
         aria-modal="true"
