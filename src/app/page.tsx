@@ -20,7 +20,6 @@ import { triggerHaptic } from "@/lib/haptics";
 import {
   useDisplayName,
   useDraftPrice,
-  usePausedStreak,
   usePersonalization,
   useUnits,
 } from "@/lib/useLocalData";
@@ -30,15 +29,11 @@ import DecisionSheet from "@/components/DecisionSheet";
 import CategoryPicker from "@/components/CategoryPicker";
 import ShareCard from "@/components/ShareCard";
 import CashAmountField from "@/components/CashAmountField";
-import WeeklyStreak from "@/components/WeeklyStreak";
-import InstallPrompt from "@/components/InstallPrompt";
 import ScreenHeader from "@/components/ScreenHeader";
 import BounceLoader from "@/components/BounceLoader";
 import CopyConfirm from "@/components/CopyConfirm";
 import ShareFeedbackNote from "@/components/ShareFeedbackNote";
 import { PURCHASE_CATEGORY_OPTIONS } from "@/lib/personalizationOptions";
-import { markA2HSPeak } from "@/lib/storage";
-import { isMeaningfulHoursKept } from "@/lib/a2hsGate";
 
 const CLEAR_FADE_MS = 720;
 const STACK_VISIBLE_DELAY_MS = 280;
@@ -58,7 +53,6 @@ function revealStyle(index: number): CSSProperties {
 export default function Home() {
   const units = useUnits();
   const name = useDisplayName();
-  const streak = usePausedStreak();
   const personalization = usePersonalization();
   const price = useDraftPrice();
   const [lockedChoice, setLockedChoice] = useState<Choice | null>(null);
@@ -214,9 +208,6 @@ export default function Home() {
     setCollapseToken((token) => token + 1);
     setActiveDecision({ choice: c, hours: liveResult.hours, price: priceNum });
     triggerHaptic(10);
-    if (c === "skipped" && isMeaningfulHoursKept(liveResult.hours)) {
-      markA2HSPeak("skipped");
-    }
     track(
       c === "bought" ? "decision_bought" : c === "skipped" ? "decision_skipped" : "decision_thinking",
       { has_category: Boolean(category) }
@@ -267,7 +258,6 @@ export default function Home() {
         challenge: asChallenge,
       });
       triggerHaptic([10, 40, 14]);
-      markA2HSPeak("share");
     }
 
     const feedback = formatShareFeedback(result, {
@@ -315,8 +305,6 @@ export default function Home() {
     <main className="screen-shell home-shell">
       <div className="home-stage w-full max-w-sm flex flex-col items-center">
         <div className={`home-hero flex flex-col items-center w-full${hasPrice ? " has-price" : ""}`}>
-          <WeeklyStreak streak={streak} compactTop />
-
           <ScreenHeader title="RealCost" kicker="What are you thinking about buying?" />
 
           <CashAmountField value={price} onChange={onPriceChange} ariaLabel="Price" autoFocus step={1} />
@@ -467,8 +455,6 @@ export default function Home() {
           </div>
         </div>
       </div>
-
-      <InstallPrompt />
 
       {activeDecision && (
         <DecisionSheet

@@ -11,14 +11,12 @@ import { PURCHASE_CATEGORY_OPTIONS } from "@/lib/personalizationOptions";
 import PageEnter from "@/components/PageEnter";
 import ScreenHeader from "@/components/ScreenHeader";
 import TappableExpandCard from "@/components/TappableExpandCard";
-import CategoryHeatMap from "@/components/CategoryHeatMap";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import CompactSelect from "@/components/CompactSelect";
 import BounceLoader from "@/components/BounceLoader";
 import { track } from "@/lib/analytics";
 import { sumHistory } from "@/lib/historyTotals";
-import { type CategoryHeatMetric } from "@/lib/categoryHeat";
-import { useCategoryHeat, useDecisionLog, usePersonalization, useUnits } from "@/lib/useLocalData";
+import { useDecisionLog, usePersonalization, useUnits } from "@/lib/useLocalData";
 
 const DECISION_FILTERS: { value: Choice | "all"; label: string }[] = [
   { value: "all", label: "All" },
@@ -112,8 +110,6 @@ export default function HistoryPage() {
       return { key: filterKey, page: next };
     });
   };
-  const [heatMetric, setHeatMetric] = useState<CategoryHeatMetric>("kept");
-  const heat = useCategoryHeat(heatMetric);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [categoryPanelId, setCategoryPanelId] = useState<string | null>(null);
   const [customCategory, setCustomCategory] = useState("");
@@ -223,24 +219,31 @@ export default function HistoryPage() {
       <PageEnter className="w-full max-w-sm flex flex-col gap-4 items-center">
         <ScreenHeader title="History" />
 
-        {sessionTotal.count > 0 ? (
-          <div className="history-session-total w-full" aria-live="polite">
-            <span className="history-session-label">Session total</span>
-            <strong className="tabular-nums">{formatMoney(sessionTotal.price)}</strong>
-            <span className="text-xs text-[var(--subtle)] tabular-nums">
-              {(() => {
-                const gloss = formatLifeSpan(sessionTotal.hours);
-                return `${formatHours(sessionTotal.hours)}${gloss ? ` · ${gloss}` : ""} · ${sessionTotal.count} decision${
-                  sessionTotal.count === 1 ? "" : "s"
-                }`;
-              })()}
-            </span>
+        {log.length === 0 ? (
+          <div className="w-full flex flex-col gap-3">
+            <p className="text-sm text-[var(--muted)] surface-card text-center">{getHistoryEmptyCopy(tone)}</p>
+            <Link href="/" className="primary-action pressable w-full text-center">
+              Check a price on Home
+            </Link>
           </div>
-        ) : null}
+        ) : (
+          <>
+            {sessionTotal.count > 0 ? (
+              <div className="history-session-total w-full" aria-live="polite">
+                <span className="history-session-label">Session total</span>
+                <strong className="tabular-nums">{formatMoney(sessionTotal.price)}</strong>
+                <span className="text-xs text-[var(--subtle)] tabular-nums">
+                  {(() => {
+                    const gloss = formatLifeSpan(sessionTotal.hours);
+                    return `${formatHours(sessionTotal.hours)}${gloss ? ` · ${gloss}` : ""} · ${sessionTotal.count} decision${
+                      sessionTotal.count === 1 ? "" : "s"
+                    }`;
+                  })()}
+                </span>
+              </div>
+            ) : null}
 
-        <CategoryHeatMap rows={heat} metric={heatMetric} onMetricChange={setHeatMetric} />
-
-        <div className={`history-filter-card${filtersOpen ? " is-open" : ""}`}>
+            <div className={`history-filter-card${filtersOpen ? " is-open" : ""}`}>
           <button
             type="button"
             className="history-filter-trigger pressable"
@@ -330,7 +333,9 @@ export default function HistoryPage() {
 
         <div className="w-full flex flex-col gap-3">
           {pageItems.length === 0 ? (
-            <p className="text-sm text-[var(--muted)] surface-card text-center">{getHistoryEmptyCopy(tone)}</p>
+            <p className="text-sm text-[var(--muted)] surface-card text-center">
+              No decisions match those filters.
+            </p>
           ) : (
             pageItems.map((entry, index) => {
               const Icon = CHOICE_ICONS[entry.choice];
@@ -515,6 +520,8 @@ export default function HistoryPage() {
               Next
             </button>
           </div>
+        )}
+          </>
         )}
       </PageEnter>
       <ConfirmDialog

@@ -120,65 +120,14 @@
   width: 100%;
 }
 
-.install-prompt {
-  position: fixed;
-  inset: 0;
-  z-index: 55;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding: 16px;
-  box-sizing: border-box;
-  background: rgb(7 7 11 / 55%);
-  backdrop-filter: blur(6px);
-}
-
-.install-prompt-card {
-  width: min(100%, 420px);
-  max-width: 100%;
-  max-height: calc(100dvh - 32px);
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 22px;
-  border-radius: 24px;
-  border: 1px solid var(--border);
-  background: var(--gradient-panel);
-  box-shadow: 0 24px 80px rgb(0 0 0 / 40%);
-}
-
 @media (max-width: 360px) {
-  .decision-overlay,
-  .install-prompt {
+  .decision-overlay {
     padding: 12px;
   }
 
   .confirm-actions {
     grid-template-columns: 1fr;
   }
-
-  .install-prompt-card {
-    padding: 18px;
-  }
-}
-
-.install-prompt-title {
-  margin: 0;
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  letter-spacing: -0.03em;
-}
-
-.install-prompt-body {
-  margin: 8px 0 16px;
-  color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.45;
-}
-
-.install-prompt-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
 }
 
 .welcome-sheet {

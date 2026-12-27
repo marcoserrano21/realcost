@@ -2,8 +2,6 @@
 
 import type { Units } from "@/lib/calc";
 import { useClientSnapshot } from "@/lib/clientStore";
-import { getCategoryHeat, type CategoryHeatMetric, type CategoryHeatRow } from "@/lib/categoryHeat";
-import { getPausedStreak, type PausedStreak } from "@/lib/streaks";
 import {
   getComparisonLog,
   getDraftPrice,
@@ -23,17 +21,6 @@ import {
 const LOADING = Symbol("local-loading");
 const EMPTY_LOG: LogEntry[] = [];
 export const EMPTY_COMPARISONS: ComparisonEntry[] = [];
-const EMPTY_HEAT: CategoryHeatRow[] = [];
-const SERVER_STREAK: PausedStreak = {
-  weekStreak: 0,
-  hoursThisWeek: 0,
-  skipsThisWeek: 0,
-  dollarsPausedThisWeek: 0,
-  dayBars: [0, 0, 0, 0, 0, 0, 0],
-  todayIndex: 0,
-  bestWeekHours: 0,
-  longestStreak: 0,
-};
 
 const rawReaders = new Map<string, () => string>();
 
@@ -69,26 +56,6 @@ function readLog() {
 function readComparisons() {
   return getComparisonLog();
 }
-
-function readStreakRaw() {
-  return `${localRaw(STORAGE_KEYS.log)}|${new Date().toDateString()}`;
-}
-
-function readStreak() {
-  return getPausedStreak();
-}
-
-const heatRaw = {
-  kept: () => `kept|${localRaw(STORAGE_KEYS.log)}`,
-  thinking: () => `thinking|${localRaw(STORAGE_KEYS.log)}`,
-  bought: () => `bought|${localRaw(STORAGE_KEYS.log)}`,
-} as const;
-
-const heatRead = {
-  kept: () => getCategoryHeat("kept"),
-  thinking: () => getCategoryHeat("thinking"),
-  bought: () => getCategoryHeat("bought"),
-} as const;
 
 /** `undefined` while the server snapshot is showing. `null` means onboarding. */
 export function useUnits(): Units | null | undefined {
@@ -126,14 +93,6 @@ export function useComparisonLog(): ComparisonEntry[] | undefined {
   const snap = useClientSnapshot("comparisons", raw(STORAGE_KEYS.comparisons), readComparisons, LOADING);
   if (snap === LOADING) return undefined;
   return snap as ComparisonEntry[];
-}
-
-export function usePausedStreak(): PausedStreak {
-  return useClientSnapshot("streak", readStreakRaw, readStreak, SERVER_STREAK);
-}
-
-export function useCategoryHeat(metric: CategoryHeatMetric): CategoryHeatRow[] {
-  return useClientSnapshot(`heat:${metric}`, heatRaw[metric], heatRead[metric], EMPTY_HEAT);
 }
 
 const honestyReaders = new Map<string, () => boolean>();

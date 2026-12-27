@@ -1,7 +1,3 @@
-html[data-reduce-motion="true"] .weekly-streak-bar {
-  transition: none;
-}
-
 /* User / system reduce-motion (driven by data-reduce-motion on <html>) */
 html[data-reduce-motion="true"] *,
 html[data-reduce-motion="true"] *::before,
@@ -107,16 +103,14 @@ html[data-reduce-motion="true"] .settings-save-float {
   transition: none !important;
 }
 
-html[data-reduce-motion="true"] .progress-track span,
-html[data-reduce-motion="true"] .category-heat-fill {
+html[data-reduce-motion="true"] .progress-track span {
   transition: none !important;
 }
 
 /* Performance bonus for people who asked for less motion.
    A static blur does not move. The no-movement rules above are the accessibility fix. */
 html[data-reduce-motion="true"] .tab-bar,
-html[data-reduce-motion="true"] .decision-overlay,
-html[data-reduce-motion="true"] .install-prompt {
+html[data-reduce-motion="true"] .decision-overlay {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   filter: none !important;
@@ -126,8 +120,7 @@ html[data-reduce-motion="true"] .tab-bar {
   background: color-mix(in srgb, var(--surface) 94%, transparent) !important;
 }
 
-html[data-reduce-motion="true"] .decision-overlay,
-html[data-reduce-motion="true"] .install-prompt {
+html[data-reduce-motion="true"] .decision-overlay {
   background: rgb(7 7 11 / 88%) !important;
 }
 
