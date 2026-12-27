@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   benchmarkHoursForPrice,
@@ -15,6 +15,8 @@ import { addComparisonEntry, applyShareReaction, setName } from "@/lib/storage";
 import { useComparisonLog, usePersonalization, useUnits } from "@/lib/useLocalData";
 import { getCompareIntroCopy, getCompareRevealCopy } from "@/lib/copy";
 import { bandLabel, compareVerdict, decodeComparison, encodeComparison, hoursToBand, shareText } from "@/lib/sharing";
+import { shareLink } from "@/lib/nativeShare";
+import { formatShareFeedback, type ShareFeedback } from "@/lib/shareFeedback";
 import { track } from "@/lib/analytics";
 import { sanitizeDecimalInput } from "@/lib/numericInput";
 import { triggerHaptic } from "@/lib/haptics";
@@ -22,6 +24,7 @@ import HoursOdometer from "@/components/HoursOdometer";
 import LifeSpanGloss from "@/components/LifeSpanGloss";
 import PageEnter from "@/components/PageEnter";
 import CopyConfirm from "@/components/CopyConfirm";
+import ShareFeedbackNote from "@/components/ShareFeedbackNote";
 
 export default function CompareClient() {
   const router = useRouter();
@@ -35,11 +38,24 @@ export default function CompareClient() {
   const [wageInput, setWageInput] = useState<string | null>(null);
   const [myName, setMyName] = useState("");
   const [revealed, setRevealed] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [activeShareButton, setActiveShareButton] = useState<{
+    target: "mine" | "react";
+    label: string;
+  } | null>(null);
+  const [shareFeedback, setShareFeedback] = useState<ShareFeedback | null>(null);
   const [reacted, setReacted] = useState(false);
+  const buttonTimerRef = useRef<number | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
   const tone = usePersonalization().tone;
   const comparisons = useComparisonLog();
   const storedUnits = useUnits();
+
+  useEffect(() => {
+    return () => {
+      if (buttonTimerRef.current != null) window.clearTimeout(buttonTimerRef.current);
+      if (feedbackTimerRef.current != null) window.clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
 
   // Prefill a returning visitor's saved rate until they type their own.
   // Read-only: revealing here never writes back to the device owner's units.
@@ -77,6 +93,11 @@ export default function CompareClient() {
 
   const wageNum = parseFloat(wage);
   const canReveal = wageNum > 0 && price > 0;
+  const revealDisabledReason = !canReveal
+    ? wage.trim() === ""
+      ? "Enter your hourly take-home rate above to see your hours."
+      : "Enter an hourly rate above $0 to see your hours."
+    : null;
   const myResult = canReveal
     ? computeRealCost(price, { hourlyWage: wageNum, shiftHours: 8, dinnerCost: 25 })
     : null;
@@ -104,55 +125,84 @@ export default function CompareClient() {
     setRevealed(true);
   };
 
+  const showShareFeedback = (target: "mine" | "react", feedback: ShareFeedback) => {
+    if (buttonTimerRef.current != null) {
+      window.clearTimeout(buttonTimerRef.current);
+      buttonTimerRef.current = null;
+    }
+    if (feedbackTimerRef.current != null) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
+    setShareFeedback(feedback);
+    if (feedback.buttonLabel) {
+      setActiveShareButton({ target, label: feedback.buttonLabel });
+      buttonTimerRef.current = window.setTimeout(() => {
+        setActiveShareButton(null);
+        buttonTimerRef.current = null;
+      }, 2200);
+    } else {
+      setActiveShareButton(null);
+    }
+    if (feedback.status !== "failed") {
+      feedbackTimerRef.current = window.setTimeout(() => {
+        setShareFeedback(null);
+        feedbackTimerRef.current = null;
+      }, 6000);
+    }
+  };
+
   const handleReact = async () => {
     if (!myResult || !shareId) return;
     const band = hoursToBand(myResult.hours);
+    const bandText = bandLabel(band);
+    const priceText = formatMoney(price);
     const shareUrl = encodeComparison(window.location.origin, { price }, { shareId, isReply: true, band });
-    const text = shareText(formatMoney(price), { isReply: true, bandLabel: bandLabel(band) });
-    track("reaction_sent");
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: "I saw your RealCost", text, url: shareUrl });
-        setReacted(true);
-        triggerHaptic([10, 40, 14]);
-        return;
-      } catch {
-        // fall through
-      }
+    const text = shareText(priceText, { isReply: true, bandLabel: bandText });
+    const result = await shareLink({ title: "I saw your RealCost", text, url: shareUrl });
+    if (result === "shared" || result === "copied") {
+      setReacted(true);
+      track("reaction_sent");
+      triggerHaptic([10, 40, 14]);
     }
-    await navigator.clipboard.writeText(shareUrl);
-    setReacted(true);
-    setCopied(true);
-    triggerHaptic([10, 40, 14]);
-    setTimeout(() => setCopied(false), 1600);
+    showShareFeedback(
+      "react",
+      formatShareFeedback(result, {
+        priceLabel: priceText,
+        bandLabel: bandText,
+        kind: "reply",
+        url: shareUrl,
+      })
+    );
   };
 
   const handleShareMine = async (asChallenge = false) => {
     if (!myResult) return;
     track("share_started", { source: "recipient", challenge: asChallenge });
     const band = hoursToBand(myResult.hours);
+    const bandText = bandLabel(band);
+    const priceText = formatMoney(price);
     const shareUrl = encodeComparison(window.location.origin, { price }, { band });
-    const text = shareText(formatMoney(price), { challenge: asChallenge, bandLabel: bandLabel(band) });
+    const text = shareText(priceText, { challenge: asChallenge, bandLabel: bandText });
 
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: "Same price. What does it cost you?",
-          text,
-          url: shareUrl,
-        });
-        track("recipient_shared", { method: "native" });
-        triggerHaptic([10, 40, 14]);
-        return;
-      } catch {
-        // fall through
-      }
+    const result = await shareLink({
+      title: "Same price. What does it cost you?",
+      text,
+      url: shareUrl,
+    });
+    if (result === "shared" || result === "copied") {
+      track("recipient_shared", { method: result === "shared" ? "native" : "clipboard" });
+      triggerHaptic([10, 40, 14]);
     }
-    await navigator.clipboard.writeText(shareUrl);
-    setCopied(true);
-    track("recipient_shared", { method: "clipboard" });
-    triggerHaptic([10, 40, 14]);
-    setTimeout(() => setCopied(false), 1600);
+    showShareFeedback(
+      "mine",
+      formatShareFeedback(result, {
+        priceLabel: priceText,
+        bandLabel: bandText,
+        kind: asChallenge ? "challenge" : "send",
+        url: shareUrl,
+      })
+    );
   };
 
   if (!decoded) {
@@ -219,7 +269,7 @@ export default function CompareClient() {
               <input
                 autoFocus
                 inputMode="decimal"
-                placeholder="your hourly take-home"
+                placeholder="e.g. 20"
                 aria-label="Your hourly take-home rate"
                 value={wage}
                 onChange={(e) => onWageChange(e.target.value)}
@@ -229,16 +279,28 @@ export default function CompareClient() {
             <p className="text-[var(--subtle)] text-xs text-center" style={{ margin: 0 }}>
               Enter your rate to personalize. Your wage stays on this device, never in the link. Links only carry a price and an hours range.
             </p>
-            <button type="button" disabled={!canReveal} onClick={handleReveal} className="primary-action pressable w-full">
+            <button
+              type="button"
+              disabled={!canReveal}
+              aria-describedby={revealDisabledReason ? "compare-reveal-hint" : undefined}
+              onClick={handleReveal}
+              className="primary-action pressable w-full"
+            >
               See my hours
             </button>
+            {revealDisabledReason ? (
+              <p id="compare-reveal-hint" className="field-hint text-center" aria-live="polite">
+                {revealDisabledReason}
+              </p>
+            ) : null}
           </div>
         ) : (
           myResult && (
             <>
               <div className="compare-ritual-reveal w-full flex flex-col items-center gap-3">
-                <HoursOdometer hours={myResult.hours} />
-                <LifeSpanGloss hours={myResult.hours} />
+                <HoursOdometer hours={myResult.hours} className="result-hours" />
+                <span className="text-[var(--subtle)] text-sm">of your work</span>
+                <LifeSpanGloss hours={myResult.hours} className="result-life-span" />
                 {senderBandLabel ? (
                   <p className="text-[var(--foreground)] text-sm text-center font-medium">
                     Them: {senderBandLabel} · You: {formatHours(myResult.hours)}
@@ -255,18 +317,31 @@ export default function CompareClient() {
                 </p>
               </div>
 
-              <button type="button" onClick={() => void handleShareMine(false)} className="primary-action pressable w-full">
-                <CopyConfirm label={copied && !reacted ? "Link copied" : "Share yours"} labels={["Share yours", "Link copied"]} />
-              </button>
-
-              {shareId ? (
-                <button type="button" onClick={() => void handleReact()} className="secondary-action pressable w-full">
+              <div className="flex flex-col gap-2 w-full">
+                <button type="button" onClick={() => void handleShareMine(false)} className="primary-action pressable w-full">
                   <CopyConfirm
-                    label={reacted ? (copied ? "Copied" : "Sent") : "Tell them I checked"}
-                    labels={["Tell them I checked", "Copied", "Sent"]}
+                    label={activeShareButton?.target === "mine" ? activeShareButton.label : "Share yours"}
+                    labels={["Share yours", "Link copied", "Shared", "Copy failed"]}
                   />
                 </button>
-              ) : null}
+
+                {shareId ? (
+                  <button type="button" onClick={() => void handleReact()} className="secondary-action pressable w-full">
+                    <CopyConfirm
+                      label={
+                        activeShareButton?.target === "react"
+                          ? activeShareButton.label
+                          : reacted
+                            ? "Reply sent"
+                            : "Tell them I checked"
+                      }
+                      labels={["Tell them I checked", "Reply copied", "Reply sent", "Copy failed"]}
+                    />
+                  </button>
+                ) : null}
+
+                <ShareFeedbackNote feedback={shareFeedback} />
+              </div>
 
               <details className="w-full text-sm text-[var(--muted)]">
                 <summary className="cursor-pointer">Adjust rate or name</summary>

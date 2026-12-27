@@ -38,6 +38,9 @@
 
 .onboarding-shell {
   width: min(100%, 520px);
+  max-width: 100%;
+  margin-inline: auto;
+  box-sizing: border-box;
   color: var(--foreground);
 }
 
@@ -71,7 +74,9 @@
 
 .onboarding-panel {
   margin-top: 16px;
-  padding: clamp(24px, 6vw, 48px);
+  padding: clamp(18px, 5vw, 48px);
+  max-width: 100%;
+  box-sizing: border-box;
   border: 1px solid var(--border);
   border-radius: 28px;
   box-shadow: 0 24px 80px rgb(0 0 0 / 35%);
@@ -117,8 +122,10 @@
 
 .cost-preview {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+  max-width: 100%;
   margin-bottom: 8px;
   color: var(--muted);
   font-family: var(--font-heading);
@@ -171,6 +178,7 @@
 }
 
 .onboarding-actions {
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
   margin-top: 8px;
@@ -178,6 +186,12 @@
 
 .onboarding-actions .primary-action {
   margin-left: auto;
+}
+
+@media (max-width: 360px) {
+  .onboarding-actions > button {
+    flex: 1 1 auto;
+  }
 }
 
 .privacy-note {

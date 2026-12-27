@@ -4,11 +4,13 @@
   }
   html {
     @apply font-sans;
+    overflow-x: clip;
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
   }
   body {
+    overflow-x: clip;
     background: var(--gradient-aurora);
     background-attachment: fixed;
     color: var(--foreground);

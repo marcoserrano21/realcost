@@ -4,14 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  GA_CHANGE_EVENT,
   GA_DISMISS_KEY,
+  GA_REOPEN_EVENT,
   GA_RESET_EVENT,
-  clearGaConsent,
   gaPageView,
   hasGaConsent,
   loadGa4,
   privacyBlocked,
   readGaConsent,
+  requestGaConsentReview,
   writeGaConsent,
   type GaConsent,
 } from "@/lib/ga4";
@@ -27,15 +29,27 @@ function sessionDismissed(): boolean {
 export default function AnalyticsConsent() {
   const pathname = usePathname();
   const [visible, setVisible] = useState(false);
+  const [existingConsent, setExistingConsent] = useState<GaConsent>(null);
   const lastPath = useRef<string | null>(null);
 
   useEffect(() => {
     const evaluate = () => {
-      setVisible(!privacyBlocked() && readGaConsent() === null && !sessionDismissed());
+      const saved = readGaConsent();
+      setExistingConsent(saved);
+      setVisible(!privacyBlocked() && saved === null && !sessionDismissed());
+    };
+    const reopen = () => {
+      if (privacyBlocked()) return;
+      setExistingConsent(readGaConsent());
+      setVisible(true);
     };
     evaluate();
     window.addEventListener(GA_RESET_EVENT, evaluate);
-    return () => window.removeEventListener(GA_RESET_EVENT, evaluate);
+    window.addEventListener(GA_REOPEN_EVENT, reopen);
+    return () => {
+      window.removeEventListener(GA_RESET_EVENT, evaluate);
+      window.removeEventListener(GA_REOPEN_EVENT, reopen);
+    };
   }, []);
 
   useEffect(() => {
@@ -48,22 +62,25 @@ export default function AnalyticsConsent() {
     if (!visible) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      // Escape dismisses for this session only. It never stores a decline.
-      try {
-        window.sessionStorage.setItem(GA_DISMISS_KEY, "1");
-      } catch {
-        // ignore
+      // Escape closes the banner without clearing or changing any saved choice.
+      if (existingConsent === null) {
+        try {
+          window.sessionStorage.setItem(GA_DISMISS_KEY, "1");
+        } catch {
+          // ignore
+        }
       }
       setVisible(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [visible]);
+  }, [visible, existingConsent]);
 
   if (!visible) return null;
 
   const accept = () => {
     writeGaConsent("accepted");
+    setExistingConsent("accepted");
     setVisible(false);
     loadGa4();
     if (pathname) gaPageView(pathname);
@@ -71,6 +88,11 @@ export default function AnalyticsConsent() {
 
   const decline = () => {
     writeGaConsent("declined");
+    setExistingConsent("declined");
+    setVisible(false);
+  };
+
+  const keepCurrent = () => {
     setVisible(false);
   };
 
@@ -82,6 +104,11 @@ export default function AnalyticsConsent() {
         <Link href="/legal/privacy">Privacy</Link>
       </p>
       <div className="ga-consent-actions">
+        {existingConsent !== null ? (
+          <button type="button" className="secondary-action pressable" onClick={keepCurrent}>
+            Keep current
+          </button>
+        ) : null}
         <button type="button" className="secondary-action pressable" onClick={decline}>
           Decline
         </button>
@@ -104,7 +131,11 @@ export function AnalyticsChoiceControl() {
     };
     evaluate();
     window.addEventListener(GA_RESET_EVENT, evaluate);
-    return () => window.removeEventListener(GA_RESET_EVENT, evaluate);
+    window.addEventListener(GA_CHANGE_EVENT, evaluate);
+    return () => {
+      window.removeEventListener(GA_RESET_EVENT, evaluate);
+      window.removeEventListener(GA_CHANGE_EVENT, evaluate);
+    };
   }, []);
 
   const status = blocked
@@ -123,13 +154,20 @@ export function AnalyticsChoiceControl() {
       <button
         type="button"
         className="secondary-action pressable"
+        disabled={blocked}
+        aria-describedby={blocked ? "ga-choice-dnt-hint" : undefined}
         onClick={() => {
-          clearGaConsent();
-          setConsent(null);
+          if (blocked) return;
+          requestGaConsentReview();
         }}
       >
         Change analytics choice
       </button>
+      {blocked ? (
+        <p id="ga-choice-dnt-hint" className="settings-inline-note">
+          Disabled while Do Not Track or Global Privacy Control is on in your browser. Turn it off in browser settings to change this choice.
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,11 @@
 import { DEFAULT_UNITS, Units } from "./calc";
 import { isHoursBandId, type HoursBandId } from "./sharing";
 import { startOfWeek } from "./week";
+import {
+  clearDraftPrice as removeDraftPrice,
+  getDraftPrice as readDraftPrice,
+  setDraftPrice as writeDraftPrice,
+} from "./draftPrice";
 
 const UNITS_KEY = "realcost:units";
 const LOG_KEY = "realcost:log";
@@ -422,11 +427,27 @@ export function clearLegacySharePrivacy() {
   notifyClientStore();
 }
 
+export function getDraftPrice(): string {
+  return readDraftPrice();
+}
+
+export function setDraftPrice(raw: string): string {
+  const next = writeDraftPrice(raw);
+  notifyClientStore();
+  return next;
+}
+
+export function clearDraftPrice() {
+  removeDraftPrice();
+  notifyClientStore();
+}
+
 export function resetOnboarding() {
   if (typeof window === "undefined") return;
   [UNITS_KEY, NAME_KEY, PERSONALIZATION_KEY, WELCOME_SEEN_KEY, LEGACY_SHARE_PRIVACY_KEY].forEach(
     (key) => window.localStorage.removeItem(key)
   );
+  removeDraftPrice();
   notifyClientStore();
 }
 
@@ -439,5 +460,6 @@ export function clearAllData() {
   Object.keys(window.localStorage)
     .filter((key) => key.startsWith("realcost:"))
     .forEach((key) => window.localStorage.removeItem(key));
+  removeDraftPrice();
   notifyClientStore();
 }

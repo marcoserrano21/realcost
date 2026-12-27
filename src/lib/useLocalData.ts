@@ -6,6 +6,7 @@ import { getCategoryHeat, type CategoryHeatMetric, type CategoryHeatRow } from "
 import { getPausedStreak, type PausedStreak } from "@/lib/streaks";
 import {
   getComparisonLog,
+  getDraftPrice,
   getLog,
   getName,
   getPersonalization,
@@ -94,6 +95,10 @@ export function useUnits(): Units | null | undefined {
   const snap = useClientSnapshot("units", raw(STORAGE_KEYS.units), readUnits, LOADING);
   if (snap === LOADING) return undefined;
   return snap as Units | null;
+}
+
+export function useDraftPrice(): string {
+  return useClientSnapshot("draft_price", getDraftPrice, getDraftPrice, "");
 }
 
 export function useDisplayName(): string {

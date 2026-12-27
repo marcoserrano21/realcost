@@ -36,8 +36,8 @@ html[data-reduce-motion="true"] .home-reveal-stack.is-leaving,
 html[data-reduce-motion="true"] .home-stage,
 html[data-reduce-motion="true"] .share-motion,
 html[data-reduce-motion="true"] .onboarding-step-motion,
-html[data-reduce-motion="true"] .copy-confirm > span,
-html[data-reduce-motion="true"] .header-copied,
+html[data-reduce-motion="true"] .copy-confirm > span.is-active,
+html[data-reduce-motion="true"] .header-copied.is-on,
 html[data-reduce-motion="true"] .reaction-banner {
   opacity: 1 !important;
   transform: none !important;
@@ -45,6 +45,13 @@ html[data-reduce-motion="true"] .reaction-banner {
   animation: none !important;
   transition: none !important;
   pointer-events: auto !important;
+}
+
+html[data-reduce-motion="true"] .copy-confirm > span:not(.is-active),
+html[data-reduce-motion="true"] .header-copied:not(.is-on) {
+  opacity: 0 !important;
+  transition: none !important;
+  animation: none !important;
 }
 
 html[data-reduce-motion="true"] .home-results-slot:not(.is-open):not(.is-leaving) {

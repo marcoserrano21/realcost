@@ -16,6 +16,8 @@ export const GA_MEASUREMENT_ID = "G-W7ZDV63TBF";
 export const GA_CONSENT_KEY = "realcost:ga-consent";
 export const GA_DISMISS_KEY = "realcost:ga-dismissed";
 export const GA_RESET_EVENT = "realcost:ga-consent-reset";
+export const GA_REOPEN_EVENT = "realcost:ga-consent-reopen";
+export const GA_CHANGE_EVENT = "realcost:ga-consent-change";
 
 export type GaConsent = "accepted" | "declined" | null;
 
@@ -58,6 +60,46 @@ export function writeGaConsent(value: Exclude<GaConsent, null>) {
   } catch {
     // private mode / quota: choice applies to this page only
   }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(GA_CHANGE_EVENT));
+  }
+}
+
+/**
+ * Reopen the analytics choice banner without clearing the visitor's saved choice.
+ * Under DNT/GPC, returns "blocked" and changes nothing.
+ */
+export function requestGaConsentReview(
+  nav?: PrivacyNavigator,
+  opts?: {
+    session?: Pick<Storage, "removeItem"> | null;
+    dispatch?: (eventName: string) => void;
+  }
+): "reopened" | "blocked" {
+  if (privacyBlocked(nav)) return "blocked";
+  const session =
+    opts && "session" in opts
+      ? opts.session
+      : typeof window !== "undefined"
+        ? (() => {
+            try {
+              return window.sessionStorage;
+            } catch {
+              return null;
+            }
+          })()
+        : null;
+  try {
+    session?.removeItem(GA_DISMISS_KEY);
+  } catch {
+    // ignore
+  }
+  if (opts?.dispatch) {
+    opts.dispatch(GA_REOPEN_EVENT);
+  } else if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(GA_REOPEN_EVENT));
+  }
+  return "reopened";
 }
 
 export function clearGaConsent() {

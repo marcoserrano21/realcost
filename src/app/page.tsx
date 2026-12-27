@@ -7,16 +7,19 @@ import {
   addComparisonEntry,
   addLogEntry,
   getWeekSummary,
+  setDraftPrice,
   setUnits,
 } from "@/lib/storage";
 import type { Choice, PurchaseCategory } from "@/lib/storage";
 import { getDecisionCopy } from "@/lib/copy";
 import { bandLabel, encodeComparison, hoursToBand, newShareId, shareText } from "@/lib/sharing";
 import { shareLink } from "@/lib/nativeShare";
+import { formatShareFeedback, type ShareFeedback } from "@/lib/shareFeedback";
 import { track } from "@/lib/analytics";
 import { triggerHaptic } from "@/lib/haptics";
 import {
   useDisplayName,
+  useDraftPrice,
   usePausedStreak,
   usePersonalization,
   useUnits,
@@ -32,6 +35,7 @@ import InstallPrompt from "@/components/InstallPrompt";
 import ScreenHeader from "@/components/ScreenHeader";
 import BounceLoader from "@/components/BounceLoader";
 import CopyConfirm from "@/components/CopyConfirm";
+import ShareFeedbackNote from "@/components/ShareFeedbackNote";
 import { PURCHASE_CATEGORY_OPTIONS } from "@/lib/personalizationOptions";
 import { markA2HSPeak } from "@/lib/storage";
 import { isMeaningfulHoursKept } from "@/lib/a2hsGate";
@@ -56,9 +60,13 @@ export default function Home() {
   const name = useDisplayName();
   const streak = usePausedStreak();
   const personalization = usePersonalization();
-  const [price, setPrice] = useState("");
+  const price = useDraftPrice();
   const [lockedChoice, setLockedChoice] = useState<Choice | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [activeShareButton, setActiveShareButton] = useState<{
+    kind: "send" | "challenge";
+    label: string;
+  } | null>(null);
+  const [shareFeedback, setShareFeedback] = useState<ShareFeedback | null>(null);
   const [activeDecision, setActiveDecision] = useState<{
     choice: Choice;
     hours: number;
@@ -75,6 +83,15 @@ export default function Home() {
   const [collapsedToken, setCollapsedToken] = useState(-1);
   const [held, setHeld] = useState<{ price: number; result: RealCostResult } | null>(null);
   const sendButtonRef = useRef<HTMLButtonElement>(null);
+  const buttonTimerRef = useRef<number | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (buttonTimerRef.current != null) window.clearTimeout(buttonTimerRef.current);
+      if (feedbackTimerRef.current != null) window.clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
 
   const priceNum = parseFloat(price);
   const hasPrice = priceNum > 0;
@@ -206,13 +223,29 @@ export default function Home() {
     );
   };
 
+  const clearShareStatus = () => {
+    if (buttonTimerRef.current != null) {
+      window.clearTimeout(buttonTimerRef.current);
+      buttonTimerRef.current = null;
+    }
+    if (feedbackTimerRef.current != null) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
+    setActiveShareButton(null);
+    setShareFeedback(null);
+  };
+
   const handleShare = async (asChallenge = false, timestamp = Date.now()) => {
     if (!liveResult || !hasPrice) return;
     const shareId = newShareId();
+    const kind = asChallenge ? "challenge" : "send";
     track("share_started", { challenge: asChallenge });
     const band = hoursToBand(liveResult.hours);
+    const bandText = bandLabel(band);
+    const priceText = formatMoney(priceNum);
     const shareUrl = encodeComparison(window.location.origin, { price: priceNum }, { shareId, band });
-    const text = shareText(formatMoney(priceNum), { challenge: asChallenge, bandLabel: bandLabel(band) });
+    const text = shareText(priceText, { challenge: asChallenge, bandLabel: bandText });
 
     const result = await shareLink({
       title: asChallenge ? "Same price. What does it cost you?" : "What does this actually cost you?",
@@ -229,26 +262,51 @@ export default function Home() {
         shareId,
         timestamp,
       });
-    }
-    if (result === "shared") {
-      track("share_completed", { method: "native", challenge: asChallenge });
+      track("share_completed", {
+        method: result === "shared" ? "native" : "clipboard",
+        challenge: asChallenge,
+      });
       triggerHaptic([10, 40, 14]);
       markA2HSPeak("share");
-      return;
     }
-    if (result === "copied") {
-      setCopied(true);
-      track("share_completed", { method: "clipboard", challenge: asChallenge });
-      triggerHaptic([10, 40, 14]);
-      markA2HSPeak("share");
-      setTimeout(() => setCopied(false), 1600);
+
+    const feedback = formatShareFeedback(result, {
+      priceLabel: priceText,
+      bandLabel: bandText,
+      kind,
+      url: shareUrl,
+    });
+    if (buttonTimerRef.current != null) {
+      window.clearTimeout(buttonTimerRef.current);
+      buttonTimerRef.current = null;
+    }
+    if (feedbackTimerRef.current != null) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
+    setShareFeedback(feedback);
+    if (feedback.buttonLabel) {
+      setActiveShareButton({ kind, label: feedback.buttonLabel });
+      buttonTimerRef.current = window.setTimeout(() => {
+        setActiveShareButton(null);
+        buttonTimerRef.current = null;
+      }, 2200);
+    } else {
+      setActiveShareButton(null);
+    }
+    if (result !== "failed") {
+      feedbackTimerRef.current = window.setTimeout(() => {
+        setShareFeedback(null);
+        feedbackTimerRef.current = null;
+      }, 6000);
     }
   };
 
   const onPriceChange = (next: string) => {
     const previous = parseFloat(price);
-    setPrice(next);
+    setDraftPrice(next);
     beginNewPriceSession();
+    clearShareStatus();
     const parsed = parseFloat(next);
     if (parsed > 0 && !(previous > 0)) track("calculation_created");
   };
@@ -323,7 +381,10 @@ export default function Home() {
                       className="primary-action pressable w-full"
                       disabled={resultsLeaving || !hasPrice}
                     >
-                      <CopyConfirm label={copied ? "Link copied" : "Send this price"} labels={["Send this price", "Link copied"]} />
+                      <CopyConfirm
+                        label={activeShareButton?.kind === "send" ? activeShareButton.label : "Send this price"}
+                        labels={["Send this price", "Link copied", "Shared", "Copy failed"]}
+                      />
                     </button>
                     <button
                       type="button"
@@ -331,8 +392,21 @@ export default function Home() {
                       className="secondary-action pressable w-full"
                       disabled={resultsLeaving || !hasPrice}
                     >
-                      Challenge a friend
+                      <CopyConfirm
+                        label={
+                          activeShareButton?.kind === "challenge"
+                            ? activeShareButton.label
+                            : "Challenge a friend"
+                        }
+                        labels={[
+                          "Challenge a friend",
+                          "Challenge copied",
+                          "Challenge shared",
+                          "Copy failed",
+                        ]}
+                      />
                     </button>
+                    <ShareFeedbackNote feedback={shareFeedback} />
                   </div>
                 </div>
                 <div className="home-reveal-item" data-collapse="secondary" style={revealStyle(2)}>

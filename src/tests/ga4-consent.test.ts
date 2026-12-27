@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { GA_MEASUREMENT_ID, privacyBlocked, safePagePath } from "../lib/ga4.ts";
+import {
+  GA_DISMISS_KEY,
+  GA_MEASUREMENT_ID,
+  GA_REOPEN_EVENT,
+  privacyBlocked,
+  requestGaConsentReview,
+  safePagePath,
+} from "../lib/ga4.ts";
 import { sanitizeProps } from "../lib/analyticsProps.ts";
 
 const ga4Source = readFileSync(new URL("../lib/ga4.ts", import.meta.url), "utf8");
@@ -67,4 +74,43 @@ test("CSP allows GA4 hosts so consented tag can load", () => {
   assert.match(config, /script-src[^"]*https:\/\/www\.googletagmanager\.com/);
   assert.match(config, /connect-src[^"]*https:\/\/\*\.google-analytics\.com/);
   assert.match(config, /img-src[^"]*https:\/\/www\.google-analytics\.com/);
+});
+
+test("requestGaConsentReview reopens banner without clearing saved choice", () => {
+  const removed: string[] = [];
+  const events: string[] = [];
+  const result = requestGaConsentReview(
+    {},
+    {
+      session: { removeItem: (key) => removed.push(key) },
+      dispatch: (eventName) => events.push(eventName),
+    }
+  );
+  assert.equal(result, "reopened");
+  assert.deepEqual(removed, [GA_DISMISS_KEY]);
+  assert.deepEqual(events, [GA_REOPEN_EVENT]);
+});
+
+test("requestGaConsentReview is blocked under DNT and GPC without mutating state", () => {
+  for (const nav of [{ doNotTrack: "1" }, { globalPrivacyControl: true }]) {
+    const removed: string[] = [];
+    const events: string[] = [];
+    const result = requestGaConsentReview(nav, {
+      session: { removeItem: (key) => removed.push(key) },
+      dispatch: (eventName) => events.push(eventName),
+    });
+    assert.equal(result, "blocked");
+    assert.deepEqual(removed, []);
+    assert.deepEqual(events, []);
+  }
+});
+
+test("AnalyticsChoiceControl reopens choice without calling clearGaConsent", () => {
+  const componentSource = readFileSync(
+    new URL("../components/AnalyticsConsent.tsx", import.meta.url),
+    "utf8"
+  );
+  assert.match(componentSource, /requestGaConsentReview\(\)/);
+  assert.doesNotMatch(componentSource, /clearGaConsent/);
+  assert.match(componentSource, /disabled=\{blocked\}/);
 });

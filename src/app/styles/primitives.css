@@ -26,6 +26,12 @@
   background: var(--gradient-aurora);
 }
 
+@media (max-width: 420px) {
+  .screen-shell {
+    padding-inline: 1rem;
+  }
+}
+
 .screen-shell-center {
   justify-content: center;
 }
@@ -408,14 +414,54 @@ html.dark {
   }
 }
 
+/* Share feedback note: calm inline confirmation + manual copy fallback */
+.share-feedback {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 2px;
+  text-align: center;
+}
+
+.share-feedback-text {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.share-feedback-success .share-feedback-text {
+  color: var(--success);
+}
+
+.share-feedback-neutral .share-feedback-text {
+  color: var(--muted);
+}
+
+.share-feedback-error .share-feedback-text {
+  color: var(--champagne);
+}
+
+.share-fallback-url {
+  width: 100%;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
 /* GA4 consent: above tab bar, breathing space, no highlighted border */
 .ga-consent {
   position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 12px;
+  right: 12px;
   bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
   z-index: 120;
-  width: min(560px, calc(100vw - 32px));
+  width: auto;
+  max-width: 560px;
+  margin-inline: auto;
+  max-height: calc(100dvh - 8rem);
+  overflow-y: auto;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 16px;
