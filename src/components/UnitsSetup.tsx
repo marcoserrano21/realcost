@@ -53,12 +53,11 @@ export default function UnitsSetup({
     if (!canOpen) return;
     const safeWage = clampWage(wageNum);
     if (!(safeWage > 0)) return;
-    // Value before commitment: wage is the only gate. Name, focus, and
-    // voice stay optional in Settings, with quiet defaults until then.
+    // Value before commitment: wage is the only gate. Name stays optional in
+    // Settings, with quiet defaults until then.
     setPersonalization(DEFAULT_PERSONALIZATION);
     triggerHaptic([10, 40, 14]);
     track("onboarding_completed", {
-      tone: DEFAULT_PERSONALIZATION.tone,
       focus: DEFAULT_PERSONALIZATION.spendingFocus,
     });
     onDone({

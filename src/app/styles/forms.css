@@ -152,31 +152,6 @@
   border-color: transparent;
 }
 
-.chip-tone {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  flex: 1 1 42%;
-  min-width: 140px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  text-align: left;
-}
-
-.chip-tone strong {
-  font-size: 0.9rem;
-}
-
-.chip-tone small {
-  color: var(--subtle);
-  font-size: 0.72rem;
-}
-
-.chip-tone.chip-selected small {
-  color: rgb(255 255 255 / 80%);
-}
-
 .cash-stepper {
   flex-shrink: 0;
   width: 44px;

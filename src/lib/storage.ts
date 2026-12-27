@@ -1,4 +1,4 @@
-import { DEFAULT_UNITS, Units } from "./calc";
+import { DEFAULT_UNITS, type Units } from "./calc";
 import { isHoursBandId, type HoursBandId } from "./sharing";
 import {
   clearDraftPrice as removeDraftPrice,
@@ -23,8 +23,6 @@ export type SpendingFocus =
   | "impulse"
   | "unsure";
 
-export type Tone = "gentle" | "direct" | "hype" | "curious" | "deadpan";
-
 export type PurchaseCategory =
   | "shopping"
   | "food"
@@ -36,13 +34,20 @@ export type PurchaseCategory =
 
 export type Personalization = {
   spendingFocus: SpendingFocus;
-  tone: Tone;
 };
 
 export const DEFAULT_PERSONALIZATION: Personalization = {
   spendingFocus: "unsure",
-  tone: "gentle",
 };
+
+const VALID_SPENDING_FOCUSES: readonly SpendingFocus[] = [
+  "shopping",
+  "eating_out",
+  "subscriptions",
+  "big_purchases",
+  "impulse",
+  "unsure",
+];
 
 export function notifyClientStore() {
   if (typeof window === "undefined") return;
@@ -67,20 +72,19 @@ function newId(): string {
 
 export function getPersonalization(): Personalization | null {
   if (typeof window === "undefined") return null;
-  const parsed = safeParse<Partial<Personalization>>(window.localStorage.getItem(PERSONALIZATION_KEY));
+  const parsed = safeParse<Record<string, unknown>>(window.localStorage.getItem(PERSONALIZATION_KEY));
   if (!parsed) return null;
-  const tone = (["gentle", "direct", "hype", "curious", "deadpan"] as Tone[]).includes(parsed.tone as Tone)
-    ? (parsed.tone as Tone)
-    : DEFAULT_PERSONALIZATION.tone;
-  return {
-    spendingFocus: (parsed.spendingFocus as SpendingFocus) ?? DEFAULT_PERSONALIZATION.spendingFocus,
-    tone,
-  };
+  // Legacy `tone` field is intentionally ignored without deleting or rewriting the stored key.
+  const spendingFocus = VALID_SPENDING_FOCUSES.includes(parsed.spendingFocus as SpendingFocus)
+    ? (parsed.spendingFocus as SpendingFocus)
+    : DEFAULT_PERSONALIZATION.spendingFocus;
+  return { spendingFocus };
 }
 
 export function setPersonalization(personalization: Personalization) {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(PERSONALIZATION_KEY, JSON.stringify(personalization));
+  const next: Personalization = { spendingFocus: personalization.spendingFocus };
+  window.localStorage.setItem(PERSONALIZATION_KEY, JSON.stringify(next));
   notifyClientStore();
 }
 
@@ -130,8 +134,17 @@ export type LogEntry = {
   hours: number;
   choice: Choice;
   timestamp: number;
+  /** Legacy fields kept read-only so old entries still display in History. */
   category?: PurchaseCategory;
   categoryLabel?: string;
+};
+
+export type NewLogEntryInput = {
+  id?: string;
+  price: number;
+  hours: number;
+  choice: Choice;
+  timestamp: number;
 };
 
 function normalizeLog(entries: Partial<LogEntry>[]): LogEntry[] {
@@ -141,15 +154,20 @@ function normalizeLog(entries: Partial<LogEntry>[]): LogEntry[] {
       return entry as LogEntry;
     }
     mutated = true;
-    return {
+    const normalized: LogEntry = {
       id: entry.id || newId(),
       price: Number(entry.price) || 0,
       hours: Number(entry.hours) || 0,
       choice: (entry.choice as Choice) || "thinking",
       timestamp: Number(entry.timestamp) || Date.now(),
-      category: entry.category,
-      categoryLabel: entry.categoryLabel,
-    } satisfies LogEntry;
+    };
+    if (entry.category !== undefined) {
+      normalized.category = entry.category;
+    }
+    if (entry.categoryLabel !== undefined) {
+      normalized.categoryLabel = entry.categoryLabel;
+    }
+    return normalized;
   });
   if (mutated && typeof window !== "undefined") {
     window.localStorage.setItem(LOG_KEY, JSON.stringify(next));
@@ -163,8 +181,15 @@ export function getLog(): LogEntry[] {
   return normalizeLog(parsed);
 }
 
-export function addLogEntry(entry: Omit<LogEntry, "id"> & { id?: string }): LogEntry {
-  const full: LogEntry = { ...entry, id: entry.id || newId() };
+export function addLogEntry(entry: NewLogEntryInput): LogEntry {
+  // Never write category/categoryLabel on new entries; legacy entries keep theirs via normalizeLog.
+  const full: LogEntry = {
+    id: entry.id || newId(),
+    price: entry.price,
+    hours: entry.hours,
+    choice: entry.choice,
+    timestamp: entry.timestamp,
+  };
   if (typeof window === "undefined") return full;
   const log = getLog();
   log.push(full);
@@ -180,42 +205,6 @@ export function updateLogChoice(id: string, choice: Choice): LogEntry | null {
   const index = log.findIndex((entry) => entry.id === id);
   if (index < 0) return null;
   log[index] = { ...log[index], choice };
-  window.localStorage.setItem(LOG_KEY, JSON.stringify(log));
-  notifyClientStore();
-  return log[index];
-}
-
-/** History may assign or clear a purchase category after the fact. */
-export function updateLogCategory(
-  id: string,
-  category: PurchaseCategory | null,
-  categoryLabel?: string
-): LogEntry | null {
-  if (typeof window === "undefined") return null;
-  const log = getLog();
-  const index = log.findIndex((entry) => entry.id === id);
-  if (index < 0) return null;
-  const current = log[index];
-  if (category === null) {
-    log[index] = {
-      id: current.id,
-      price: current.price,
-      hours: current.hours,
-      choice: current.choice,
-      timestamp: current.timestamp,
-    };
-  } else {
-    const next: LogEntry = {
-      ...current,
-      category,
-    };
-    if (categoryLabel?.trim()) {
-      next.categoryLabel = categoryLabel.trim();
-    } else {
-      delete next.categoryLabel;
-    }
-    log[index] = next;
-  }
   window.localStorage.setItem(LOG_KEY, JSON.stringify(log));
   notifyClientStore();
   return log[index];

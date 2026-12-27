@@ -12,7 +12,7 @@ import {
 } from "@/lib/calc";
 import { clampWage } from "@/lib/limits";
 import { addComparisonEntry, applyShareReaction, setName } from "@/lib/storage";
-import { useComparisonLog, usePersonalization, useUnits } from "@/lib/useLocalData";
+import { useComparisonLog, useUnits } from "@/lib/useLocalData";
 import { getCompareIntroCopy, getCompareRevealCopy } from "@/lib/copy";
 import { bandLabel, compareVerdict, decodeComparison, encodeComparison, hoursToBand, shareText } from "@/lib/sharing";
 import { shareLink } from "@/lib/nativeShare";
@@ -26,7 +26,6 @@ import {
   isRevealHistoryState,
   shouldRevealFromHistoryState,
 } from "@/lib/compareHistory";
-import HoursOdometer from "@/components/HoursOdometer";
 import LifeSpanGloss from "@/components/LifeSpanGloss";
 import PageEnter from "@/components/PageEnter";
 import CopyConfirm from "@/components/CopyConfirm";
@@ -66,7 +65,6 @@ export default function CompareClient() {
   const buttonTimerRef = useRef<number | null>(null);
   const feedbackTimerRef = useRef<number | null>(null);
   const canRevealRef = useRef(false);
-  const tone = usePersonalization().tone;
   const comparisons = useComparisonLog();
   const storedUnits = useUnits();
 
@@ -315,7 +313,7 @@ export default function CompareClient() {
                 </span>
                 .
               </p>
-              <p className="text-[var(--subtle)] text-xs">{getCompareIntroCopy(tone)}</p>
+              <p className="text-[var(--subtle)] text-xs">{getCompareIntroCopy()}</p>
             </>
           ) : null}
         </div>
@@ -355,7 +353,11 @@ export default function CompareClient() {
         ) : myResult ? (
           <>
               <div className="compare-ritual-reveal w-full flex flex-col items-center gap-3">
-                <HoursOdometer hours={myResult.hours} className="result-hours" />
+                <span className="hours-display" aria-live="polite" aria-atomic="true">
+                  <span key={formatHours(myResult.hours)} className="result-hours hours-value">
+                    {formatHours(myResult.hours)}
+                  </span>
+                </span>
                 <span className="text-[var(--subtle)] text-sm">of your work</span>
                 <LifeSpanGloss hours={myResult.hours} className="result-life-span" />
                 {senderBandLabel ? (
@@ -368,7 +370,7 @@ export default function CompareClient() {
                     {compareVerdict(senderBand, myResult.hours)}
                   </p>
                 ) : null}
-                <p className="text-[var(--muted)] text-sm text-center max-w-xs">{getCompareRevealCopy(tone)}</p>
+                <p className="text-[var(--muted)] text-sm text-center max-w-xs">{getCompareRevealCopy()}</p>
                 <p className="text-[var(--subtle)] text-xs text-center" style={{ margin: 0 }}>
                   Based on your take-home hourly rate. Actual hours and income can vary.
                 </p>

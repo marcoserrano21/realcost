@@ -8,12 +8,9 @@ import {
   clearAllData,
   resetOnboarding,
   setName as setStoredName,
-  setPersonalization,
   setUnits,
 } from "@/lib/storage";
-import { useDisplayName, usePersonalization, useUnits } from "@/lib/useLocalData";
-import type { SpendingFocus, Tone } from "@/lib/storage";
-import PersonalizationFields from "@/components/PersonalizationFields";
+import { useDisplayName, useUnits } from "@/lib/useLocalData";
 import RateEstimator from "@/components/RateEstimator";
 import UnitPresetFields from "@/components/UnitPresetFields";
 import AppearanceControls from "@/components/AppearanceControls";
@@ -23,7 +20,6 @@ import ScreenHeader from "@/components/ScreenHeader";
 import { SettingsAccordion, SettingsSection } from "@/components/SettingsSection";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import BounceLoader from "@/components/BounceLoader";
-import { TONE_OPTIONS, SPENDING_FOCUS_OPTIONS } from "@/lib/personalizationOptions";
 import { sanitizeDecimalInput } from "@/lib/numericInput";
 
 type Baseline = {
@@ -32,8 +28,6 @@ type Baseline = {
   dinnerCost: string;
   dinnerLabel: string;
   name: string;
-  spendingFocus: SpendingFocus;
-  tone: Tone;
 };
 
 function SettingsForm({ seed }: { seed: Baseline }) {
@@ -43,11 +37,8 @@ function SettingsForm({ seed }: { seed: Baseline }) {
   const [dinnerCost, setDinnerCost] = useState(seed.dinnerCost);
   const [dinnerLabel, setDinnerLabel] = useState(seed.dinnerLabel);
   const [name, setName] = useState(seed.name);
-  const [spendingFocus, setSpendingFocus] = useState<SpendingFocus>(seed.spendingFocus);
-  const [tone, setTone] = useState<Tone>(seed.tone);
   const [saved, setSaved] = useState(false);
   const [unitsOpen, setUnitsOpen] = useState(false);
-  const [voiceOpen, setVoiceOpen] = useState(false);
   const [baseline, setBaseline] = useState<Baseline>(seed);
   const [confirmAction, setConfirmAction] = useState<"reset" | "replay" | null>(null);
 
@@ -57,12 +48,8 @@ function SettingsForm({ seed }: { seed: Baseline }) {
     shiftHours !== baseline.shiftHours ||
     dinnerCost !== baseline.dinnerCost ||
     dinnerLabel !== baseline.dinnerLabel ||
-    name !== baseline.name ||
-    spendingFocus !== baseline.spendingFocus ||
-    tone !== baseline.tone;
+    name !== baseline.name;
   const canSave = wageNum > 0 && dirty;
-  const toneLabel = TONE_OPTIONS.find((o) => o.value === tone)?.label ?? "Gently";
-  const focusLabel = SPENDING_FOCUS_OPTIONS.find((o) => o.value === spendingFocus)?.label ?? "Not sure";
   const dinnerName = dinnerLabel.trim() || "dinner out";
 
   const handleSave = () => {
@@ -73,8 +60,6 @@ function SettingsForm({ seed }: { seed: Baseline }) {
       dinnerCost: String(parseFloat(dinnerCost) || DEFAULT_UNITS.dinnerCost),
       dinnerLabel: dinnerLabel.trim() || DEFAULT_UNITS.dinnerLabel || "dinner out",
       name,
-      spendingFocus,
-      tone,
     };
     setUnits({
       hourlyWage: wageNum,
@@ -83,7 +68,6 @@ function SettingsForm({ seed }: { seed: Baseline }) {
       dinnerLabel: next.dinnerLabel,
     });
     setStoredName(name);
-    setPersonalization({ spendingFocus, tone });
     setWage(next.wage);
     setShiftHours(next.shiftHours);
     setDinnerCost(next.dinnerCost);
@@ -183,23 +167,6 @@ function SettingsForm({ seed }: { seed: Baseline }) {
           <p className="settings-inline-note">A link carries the price and an hours range, like about 3 to 5 hours. Never your wage or exact hours. Your friend works out their own number on their device. A reply only updates your Shared list when you open their reply link on this device. Your wage and history do not sync to a server; limited product-usage events go to RealCost&apos;s first-party endpoint, and to Google Analytics only if you accept, always excluding wages, names, hours, and purchase amounts.</p>
         </SettingsSection>
 
-        <SettingsSection title="Voice">
-          <SettingsAccordion
-            title="Personalization"
-            summary={`${focusLabel} · ${toneLabel}`}
-            open={voiceOpen}
-            onToggle={() => setVoiceOpen((v) => !v)}
-          >
-            <PersonalizationFields
-              compact
-              spendingFocus={spendingFocus}
-              tone={tone}
-              onFocusChange={setSpendingFocus}
-              onToneChange={setTone}
-            />
-          </SettingsAccordion>
-        </SettingsSection>
-
         <div
           className={`settings-save-float${dirty || saved ? " is-visible" : ""}`}
           aria-hidden={!(dirty || saved)}
@@ -250,7 +217,7 @@ function SettingsForm({ seed }: { seed: Baseline }) {
       <ConfirmDialog
         open={confirmAction === "replay"}
         title="Replay onboarding?"
-        body="Your history stays. You’ll set your rate and voice again."
+        body="Your history stays. You’ll set your rate again."
         confirmLabel="Replay"
         destructive={false}
         onConfirm={runConfirmAction}
@@ -263,7 +230,6 @@ function SettingsForm({ seed }: { seed: Baseline }) {
 export default function SettingsPage() {
   const units = useUnits();
   const storedName = useDisplayName();
-  const personalization = usePersonalization();
   if (units === undefined) {
     return (
       <main className="screen-shell">
@@ -277,8 +243,6 @@ export default function SettingsPage() {
     dinnerCost: units ? String(units.dinnerCost) : String(DEFAULT_UNITS.dinnerCost),
     dinnerLabel: units?.dinnerLabel?.trim() || DEFAULT_UNITS.dinnerLabel || "dinner out",
     name: storedName,
-    spendingFocus: personalization.spendingFocus,
-    tone: personalization.tone,
   };
   return <SettingsForm seed={seed} />;
 }
