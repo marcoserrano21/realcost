@@ -115,6 +115,19 @@ export function formatHours(hours: number): string {
   return `${h}h ${m}m`;
 }
 
+export function formatHoursSpoken(hours: number): string {
+  if (!Number.isFinite(hours) || hours < 0) hours = 0;
+  if (hours >= 10_000) {
+    return formatHours(hours).replace(/\s*h$/, " hours");
+  }
+  const totalMinutes = Math.round(hours * 60);
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  if (h === 0) return `${m} ${m === 1 ? "minute" : "minutes"}`;
+  if (m === 0) return `${h} ${h === 1 ? "hour" : "hours"}`;
+  return `${h} ${h === 1 ? "hour" : "hours"} ${m} ${m === 1 ? "minute" : "minutes"}`;
+}
+
 /** Hours must clear a full day before calendar gloss appears (hours stay primary). */
 export const LIFE_SPAN_MIN_HOURS = 24;
 

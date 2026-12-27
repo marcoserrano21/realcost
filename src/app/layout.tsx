@@ -57,6 +57,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: preferenceBootScript }} />
       </head>
       <body className="min-h-full flex flex-col font-sans" style={{ fontFamily: "var(--font-outfit), Outfit, system-ui, sans-serif" }}>
+        <a href="#main-content" className="skip-link">
+          Skip to main content
+        </a>
         <PreferencesProvider>
           <DesktopShell>{children}</DesktopShell>
           <TabBar />

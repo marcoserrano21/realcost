@@ -23,7 +23,7 @@
   width: calc(50% - 4px);
   height: calc(100% - 8px);
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--action-strong), #5b86f7);
+  background: linear-gradient(135deg, var(--action-grad-start), var(--action-grad-end));
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   z-index: 0;
@@ -32,7 +32,7 @@
 .share-format-pill-option {
   position: relative;
   z-index: 1;
-  min-height: 40px;
+  min-height: 44px;
   padding: 6px 14px;
   color: var(--muted);
   font-size: 0.82rem;
@@ -45,10 +45,11 @@
 
 .share-format-pill-option.is-active {
   color: #ffffff;
+  font-weight: 700;
 }
 
 .share-format-pill-option:focus-visible {
-  outline: 2px solid var(--ring);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 

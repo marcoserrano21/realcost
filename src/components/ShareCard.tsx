@@ -6,6 +6,12 @@ import { downloadShareImage } from "@/lib/shareImage";
 import { aspectClassForFormat, type ShareCardFormat } from "@/lib/shareFormats";
 import { sharePosterContent } from "@/lib/sharePosterContent";
 import { track } from "@/lib/analytics";
+import { nextRadioIndex } from "@/lib/rovingRadio";
+
+const FORMAT_OPTIONS: { value: ShareCardFormat; label: string }[] = [
+  { value: "poster45", label: "Post" },
+  { value: "story916", label: "Story" },
+];
 
 /** Share poster. Post and Story show the hours. The price stays on the link. Never both. */
 export default function ShareCard({
@@ -18,6 +24,7 @@ export default function ShareCard({
   variant?: "standard" | "hoursKept";
 }) {
   const cardRef = useRef<HTMLElement>(null);
+  const formatRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const [saving, setSaving] = useState(false);
   const [format, setFormat] = useState<ShareCardFormat>("poster45");
   const activeFormat: ShareCardFormat = variant === "hoursKept" ? "poster45" : format;
@@ -49,24 +56,32 @@ export default function ShareCard({
             style={{ transform: `translateX(${thumbIndex * 100}%)` }}
             aria-hidden="true"
           />
-          <button
-            type="button"
-            role="radio"
-            aria-checked={format === "poster45"}
-            className={`share-format-pill-option pressable${format === "poster45" ? " is-active" : ""}`}
-            onClick={() => setFormat("poster45")}
-          >
-            Post
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={format === "story916"}
-            className={`share-format-pill-option pressable${format === "story916" ? " is-active" : ""}`}
-            onClick={() => setFormat("story916")}
-          >
-            Story
-          </button>
+          {FORMAT_OPTIONS.map((option, index) => {
+            const active = format === option.value;
+            return (
+              <button
+                key={option.value}
+                ref={(el) => {
+                  formatRefs.current[index] = el;
+                }}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                tabIndex={active ? 0 : -1}
+                className={`share-format-pill-option pressable${active ? " is-active" : ""}`}
+                onClick={() => setFormat(option.value)}
+                onKeyDown={(e) => {
+                  const next = nextRadioIndex(e.key, index, FORMAT_OPTIONS.length);
+                  if (next == null) return;
+                  e.preventDefault();
+                  setFormat(FORMAT_OPTIONS[next].value);
+                  formatRefs.current[next]?.focus();
+                }}
+              >
+                {option.label}
+              </button>
+            );
+          })}
         </div>
       ) : null}
       <article

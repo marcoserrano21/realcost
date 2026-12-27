@@ -58,7 +58,7 @@ export default function HistoryPage() {
 
   if (units === undefined) {
     return (
-      <main className="screen-shell">
+      <main id="main-content" tabIndex={-1} className="screen-shell">
         <BounceLoader label="Loading History" />
       </main>
     );
@@ -66,7 +66,8 @@ export default function HistoryPage() {
 
   if (units === null) {
     return (
-      <main className="screen-shell screen-shell-center text-center">
+      <main id="main-content" tabIndex={-1} className="screen-shell screen-shell-center text-center">
+        <ScreenHeader title="History" />
         <p className="text-[var(--muted)] text-sm max-w-xs">
           Finish setting up RealCost first.{" "}
           <Link href="/" className="link-action">
@@ -78,7 +79,7 @@ export default function HistoryPage() {
   }
 
   return (
-    <main className="screen-shell">
+    <main id="main-content" tabIndex={-1} className="screen-shell">
       <PageEnter className="w-full max-w-sm flex flex-col gap-4 items-center">
         <ScreenHeader title="History" />
 
@@ -115,65 +116,62 @@ export default function HistoryPage() {
                   <TappableExpandCard
                     key={entry.id}
                     open={isEditing}
+                    panelId={`history-edit-${entry.id}`}
                     onToggle={() => {
                       setEditingId(isEditing ? null : entry.id);
                     }}
-                    ariaLabel={`${formatMoney(entry.price)}, ${choiceLabel(entry.choice)}. Tap to change decision.`}
+                    ariaLabel={`${formatMoney(entry.price)}, ${choiceLabel(entry.choice)}. ${isEditing ? "Collapse" : "Expand"} to change decision.`}
                     className="history-item history-item-tappable"
                     style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
+                    leading={
+                      <div className={`history-icon history-icon-${entry.choice}`} aria-hidden="true">
+                        <Icon />
+                      </div>
+                    }
+                    summary={
+                      <>
+                        <span className="feed-item-row">
+                          <span className="text-[var(--foreground)] font-medium tabular-nums">{formatMoney(entry.price)}</span>
+                          <span className="text-xs text-[var(--subtle)]">{formatDate(entry.timestamp)}</span>
+                        </span>
+                        <span className="block text-sm text-[var(--muted)]">
+                          {formatHours(entry.hours)} of work · {choiceLabel(entry.choice)}
+                        </span>
+                        {legacyCategory ? (
+                          <span className="block text-xs text-[var(--champagne)] mt-1">{legacyCategory}</span>
+                        ) : null}
+                      </>
+                    }
+                    panelInnerProps={{ role: "group", "aria-label": "Update decision" }}
                   >
-                    <div className={`history-icon history-icon-${entry.choice}`} aria-hidden="true">
-                      <Icon />
+                    <div className="history-edit-choices">
+                      {EDIT_CHOICES.map((option, chipIndex) => (
+                        <button
+                          key={option.value}
+                          type="button"
+                          className={`chip chip-compact pressable edit-stagger${entry.choice === option.value ? " chip-selected" : ""}`}
+                          style={{ ["--stagger-i" as string]: chipIndex }}
+                          aria-pressed={entry.choice === option.value}
+                          onClick={() => handleUpdateChoice(entry.id, option.value)}
+                        >
+                          {option.label}
+                        </button>
+                      ))}
                     </div>
-                    <div className="history-item-body">
-                      <div className="feed-item-row">
-                        <span className="text-[var(--foreground)] font-medium tabular-nums">{formatMoney(entry.price)}</span>
-                        <span className="text-xs text-[var(--subtle)]">{formatDate(entry.timestamp)}</span>
-                      </div>
-                      <p className="text-sm text-[var(--muted)]">
-                        {formatHours(entry.hours)} of work · {choiceLabel(entry.choice)}
-                      </p>
-                      {legacyCategory ? (
-                        <p className="text-xs text-[var(--champagne)] mt-1">{legacyCategory}</p>
-                      ) : null}
 
-                      <div
-                        className={`history-edit-panel${isEditing ? " is-open" : ""}`}
-                        onClick={(e) => e.stopPropagation()}
-                        onKeyDown={(e) => e.stopPropagation()}
+                    <div
+                      className="history-row-actions edit-stagger"
+                      style={{ ["--stagger-i" as string]: EDIT_CHOICES.length }}
+                    >
+                      <button
+                        type="button"
+                        className="history-delete-icon pressable"
+                        aria-label="Delete this decision"
+                        title="Delete"
+                        onClick={() => setPendingDelete(entry)}
                       >
-                        <div className="history-edit-inner" role="group" aria-label="Update decision">
-                          <div className="history-edit-choices">
-                            {EDIT_CHOICES.map((option, chipIndex) => (
-                              <button
-                                key={option.value}
-                                type="button"
-                                className={`chip chip-compact pressable edit-stagger${entry.choice === option.value ? " chip-selected" : ""}`}
-                                style={{ ["--stagger-i" as string]: chipIndex }}
-                                aria-pressed={entry.choice === option.value}
-                                onClick={() => handleUpdateChoice(entry.id, option.value)}
-                              >
-                                {option.label}
-                              </button>
-                            ))}
-                          </div>
-
-                          <div
-                            className="history-row-actions edit-stagger"
-                            style={{ ["--stagger-i" as string]: EDIT_CHOICES.length }}
-                          >
-                            <button
-                              type="button"
-                              className="history-delete-icon pressable"
-                              aria-label="Delete this decision"
-                              title="Delete"
-                              onClick={() => setPendingDelete(entry)}
-                            >
-                              <TrashIcon />
-                            </button>
-                          </div>
-                        </div>
-                      </div>
+                        <TrashIcon />
+                      </button>
                     </div>
                   </TappableExpandCard>
                 );

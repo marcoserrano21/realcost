@@ -10,7 +10,7 @@ export default function LegalShell({
   children: ReactNode;
 }) {
   return (
-    <main className="screen-shell pt-10">
+    <main id="main-content" tabIndex={-1} className="screen-shell pt-10">
       <article className="legal-doc w-full max-w-lg">
         <Link href="/settings" className="link-action legal-back pressable">
           <span className="legal-back-arrow" aria-hidden="true">

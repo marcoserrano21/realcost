@@ -54,10 +54,19 @@
 .history-edit-inner {
   overflow: hidden;
   min-height: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
   align-items: stretch;
+}
+
+.history-edit-panel.is-open .history-edit-inner {
+  padding: 4px;
+}
+
+.history-edit-panel:not(.is-open) .history-edit-inner {
+  visibility: hidden;
 }
 
 .history-edit-choices {
@@ -87,13 +96,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   margin-left: 0;
   padding: 0;
-  color: color-mix(in srgb, #ef4444 75%, var(--muted));
+  color: var(--destructive-text);
   background: transparent;
-  border: 1px solid color-mix(in srgb, #ef4444 28%, var(--border));
+  border: 1px solid color-mix(in srgb, var(--destructive-border) 42%, var(--border));
   border-radius: 10px;
   cursor: pointer;
   transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
@@ -104,12 +113,18 @@
   height: 16px;
 }
 
-.history-delete-icon:hover,
+.history-delete-icon:hover {
+  color: var(--destructive-text);
+  border-color: var(--destructive-border);
+  background: color-mix(in srgb, var(--destructive-border) 12%, transparent);
+}
+
 .history-delete-icon:focus-visible {
-  color: #ef4444;
-  border-color: color-mix(in srgb, #ef4444 55%, var(--border));
-  background: color-mix(in srgb, #ef4444 10%, transparent);
-  outline: none;
+  color: var(--destructive-text);
+  border-color: var(--destructive-border);
+  background: color-mix(in srgb, var(--destructive-border) 12%, transparent);
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .history-edit-panel.is-open .edit-stagger {
@@ -132,7 +147,7 @@
 }
 
 .history-pagination .secondary-action:disabled {
-  opacity: 0.38;
+  opacity: 0.58;
   cursor: not-allowed;
   pointer-events: none;
 }
@@ -171,11 +186,15 @@
 }
 
 .history-item-tappable:hover,
-.feed-item-tappable:hover,
+.feed-item-tappable:hover {
+  border-color: color-mix(in srgb, var(--action) 45%, var(--border));
+}
+
 .history-item-tappable:focus-visible,
 .feed-item-tappable:focus-visible {
   border-color: color-mix(in srgb, var(--action) 45%, var(--border));
-  outline: none;
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .history-item-tappable.is-open,

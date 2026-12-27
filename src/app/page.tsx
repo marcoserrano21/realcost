@@ -157,7 +157,7 @@ export default function Home() {
 
   if (units === undefined) {
     return (
-      <main className="screen-shell">
+      <main id="main-content" tabIndex={-1} className="screen-shell">
         <BounceLoader label="Loading RealCost" />
       </main>
     );
@@ -165,7 +165,7 @@ export default function Home() {
 
   if (units === null) {
     return (
-      <main className="screen-shell screen-shell-center">
+      <main id="main-content" tabIndex={-1} className="screen-shell screen-shell-center">
         <UnitsSetup
           onDone={(u) => {
             setUnits(u);
@@ -289,7 +289,7 @@ export default function Home() {
   };
 
   return (
-    <main className="screen-shell home-shell">
+    <main id="main-content" tabIndex={-1} className="screen-shell home-shell">
       <div className="home-stage w-full max-w-sm flex flex-col items-center">
         <div className={`home-hero flex flex-col items-center w-full${hasPrice ? " has-price" : ""}`}>
           <ScreenHeader title="RealCost" kicker="What are you thinking about buying?" />
@@ -361,7 +361,6 @@ export default function Home() {
                             type="button"
                             disabled={decisionCommitted || resultsLeaving}
                             aria-pressed={isActive}
-                            aria-disabled={decisionCommitted}
                             onClick={() => handleChoice(c, Date.now())}
                             className={`choice-chip choice-chip-${c} pressable${isActive ? " choice-chip-active" : ""}${
                               isLockedOut ? " choice-chip-locked" : ""

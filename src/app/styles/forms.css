@@ -39,7 +39,7 @@
   align-items: center;
   gap: 10px;
   min-height: 56px;
-  padding: 14px 18px;
+  padding: 6px 18px;
   color: var(--muted);
   font-size: 1.5rem;
 }
@@ -55,6 +55,7 @@
 
 .money-field input {
   width: 100%;
+  min-height: 44px;
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
 }
@@ -106,13 +107,15 @@
   min-width: 0;
   min-height: 52px;
   padding: 14px 18px;
+  font-size: 1rem;
   color: var(--foreground);
 }
 
 .inline-field {
   flex-shrink: 0;
   gap: 4px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 0 10px;
   color: var(--muted);
   background: var(--background);
   border: 1px solid var(--border);
@@ -121,6 +124,8 @@
 
 .inline-field input {
   width: 48px;
+  min-height: 44px;
+  font-size: 1rem;
   text-align: right;
 }
 
@@ -132,7 +137,11 @@
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
+  min-width: 44px;
   padding: 10px 14px;
   color: var(--muted);
   font-size: 0.85rem;
@@ -148,7 +157,8 @@
 
 .chip-selected {
   color: var(--action-contrast);
-  background: linear-gradient(135deg, var(--action-strong), #5b86f7);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--action-grad-start), var(--action-grad-end));
   border-color: transparent;
 }
 
@@ -170,7 +180,7 @@
 }
 
 .cash-stepper:disabled {
-  opacity: 0.35;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -192,6 +202,7 @@
 
 .unit-preset-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
@@ -205,8 +216,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 36px;
-  padding: 4px 10px;
+  min-height: 44px;
+  padding: 0 10px;
   color: var(--muted);
   background: var(--background);
   border: 1px solid var(--border);
@@ -214,21 +225,22 @@
 }
 
 .unit-compact-input input {
-  width: 44px;
+  width: 48px;
   min-width: 0;
+  min-height: 44px;
   text-align: right;
   color: var(--foreground);
   background: transparent;
   border: 0;
   outline: 0;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
 .text-field-compact {
   min-height: 44px;
   padding: 12px 16px;
-  font-size: 0.9rem;
+  font-size: 1rem;
 }
 
 .unit-hint {
@@ -244,9 +256,10 @@
 }
 
 .chip-compact {
-  min-height: 34px;
-  padding: 6px 10px;
-  font-size: 0.78rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
 }
 
 .select-field {
@@ -262,31 +275,34 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   font: inherit;
+  font-size: 1rem;
   appearance: none;
   -webkit-appearance: none;
 }
 
 .select-field-compact {
-  min-height: 40px;
-  padding: 8px 10px;
-  font-size: 0.85rem;
+  min-height: 44px;
+  padding: 10px 2.4rem 10px 12px;
+  font-size: 1rem;
 }
 
 .money-field-compact {
-  min-height: 40px;
+  min-height: 44px;
   font-size: 1.05rem;
-  padding: 6px 10px;
+  padding: 0 12px;
 }
 
 .money-field-compact input {
+  min-height: 44px;
   font-size: 1.05rem;
 }
 
 .caption-field {
   width: 100%;
-  padding: 4px 0;
-  color: var(--subtle);
-  font-size: 0.75rem;
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--foreground);
+  font-size: 1rem;
   text-align: center;
   background: transparent;
   border: 0;
@@ -314,7 +330,7 @@
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
-  color: var(--action);
+  color: var(--action-text);
   font-size: 0.82rem;
   font-weight: 600;
   text-align: left;

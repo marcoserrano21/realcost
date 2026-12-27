@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { trapFocusKeyDown } from "@/lib/focusTrap";
 
 export default function ConfirmDialog({
   open,
@@ -23,23 +24,54 @@ export default function ConfirmDialog({
 }) {
   const titleId = useId();
   const bodyId = useId();
+  const dialogRef = useRef<HTMLDivElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+  const onCancelRef = useRef(onCancel);
 
   useEffect(() => {
-    if (!open) return;
-    cancelRef.current?.focus();
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCancel();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onCancel]);
+    onCancelRef.current = onCancel;
+  }, [onCancel]);
+
+  useEffect(() => {
+    if (open) {
+      triggerRef.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      wasOpenRef.current = true;
+      cancelRef.current?.focus();
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") {
+          onCancelRef.current();
+          return;
+        }
+        if (e.key === "Tab" && dialogRef.current) {
+          trapFocusKeyDown(e, dialogRef.current);
+        }
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    }
+
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const trigger = triggerRef.current;
+      if (trigger && trigger.isConnected) {
+        trigger.focus();
+      } else {
+        document.getElementById("main-content")?.focus();
+      }
+      triggerRef.current = null;
+    }
+  }, [open]);
 
   if (!open) return null;
 
   return (
     <div className="decision-overlay confirm-overlay" onClick={onCancel}>
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         className="decision-sheet confirm-sheet"
         role="dialog"
         aria-modal="true"
