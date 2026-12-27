@@ -8,7 +8,11 @@
 }
 
 .compare-ritual-reveal {
-  padding: 8px 0 4px;
+  padding: 12px 0 4px;
+}
+
+.compare-ritual-reveal .result-hours {
+  margin-top: 2px;
 }
 
 .compare-ritual details summary {

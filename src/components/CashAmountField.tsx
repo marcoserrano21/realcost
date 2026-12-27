@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -198,6 +199,14 @@ export default function CashAmountField({
 
   const numeric = parseFloat(value);
   const safe = Number.isFinite(numeric) ? numeric : 0;
+  const limitHintId = useId();
+  const atMin = safe <= min;
+  const atMaxLimit = safe >= MAX_PRICE;
+  const limitHint = atMin
+    ? `At ${prefix}${min} minimum — type a price or tap +`
+    : atMaxLimit
+      ? `At maximum price (${prefix}${MAX_PRICE.toLocaleString()})`
+      : null;
 
   const onInput = (event: ChangeEvent<HTMLInputElement>) => {
     const el = event.target;
@@ -215,77 +224,88 @@ export default function CashAmountField({
   };
 
   return (
-    <div
-      className="cash-amount"
-      role="group"
-      aria-label={ariaLabel}
-      style={{ ["--cash-chars" as string]: String(growChars) }}
-    >
-      <button
-        type="button"
-        className="cash-stepper pressable"
-        aria-label={`Decrease ${ariaLabel}`}
-        disabled={safe <= min}
-        onPointerDown={(event) => onStepperPointerDown(-1)(event)}
-        onPointerUp={onStepperPointerUp}
-        onPointerCancel={onStepperPointerUp}
-        onLostPointerCapture={stopHold}
-        onClick={(event) => onStepperClick(-1)(event)}
-        onContextMenu={(e) => e.preventDefault()}
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path d="M6 12h12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-      </button>
-
+    <div className="cash-amount-wrap">
       <div
-        className={`cash-amount-field${atMax ? " is-at-max" : ""}`}
-        onAnimationEnd={(event: AnimationEvent<HTMLDivElement>) => {
-          if (event.target !== event.currentTarget) return;
-          if (event.animationName !== "cash-max-shake") return;
-          setAtMax(false);
-        }}
+        className="cash-amount"
+        role="group"
+        aria-label={ariaLabel}
+        style={{ ["--cash-chars" as string]: String(growChars) }}
       >
-        {prefix ? <span className="cash-amount-prefix" aria-hidden="true">{prefix}</span> : null}
-        <span className="sr-only" aria-live="polite">
-          {maxAnnouncement}
-        </span>
-        <input
-          ref={inputRef}
-          autoFocus={autoFocus}
-          inputMode={allowDecimal ? "decimal" : "numeric"}
-          pattern={allowDecimal ? "[0-9,]*[.]?[0-9]*" : "[0-9,]*"}
-          placeholder="0"
-          aria-label={ariaLabel}
-          value={displayValue}
-          size={growChars}
-          onChange={onInput}
-          onKeyDown={(e) => {
-            if (e.key.length === 1 && !/[0-9.]/.test(e.key) && !(allowDecimal && e.key === ".")) {
-              if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
-            }
-            if (!allowDecimal && e.key === ".") e.preventDefault();
-          }}
-        />
-        {suffix ? <span className="cash-amount-suffix" aria-hidden="true">{suffix}</span> : null}
-      </div>
+        <button
+          type="button"
+          className="cash-stepper pressable"
+          aria-label={`Decrease ${ariaLabel}`}
+          title={atMin ? `Already at ${prefix}${min} minimum` : undefined}
+          aria-describedby={atMin ? limitHintId : undefined}
+          disabled={atMin}
+          onPointerDown={(event) => onStepperPointerDown(-1)(event)}
+          onPointerUp={onStepperPointerUp}
+          onPointerCancel={onStepperPointerUp}
+          onLostPointerCapture={stopHold}
+          onClick={(event) => onStepperClick(-1)(event)}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M6 12h12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+        </button>
 
-      <button
-        type="button"
-        className="cash-stepper pressable"
-        aria-label={`Increase ${ariaLabel}`}
-        disabled={safe >= MAX_PRICE}
-        onPointerDown={(event) => onStepperPointerDown(1)(event)}
-        onPointerUp={onStepperPointerUp}
-        onPointerCancel={onStepperPointerUp}
-        onLostPointerCapture={stopHold}
-        onClick={(event) => onStepperClick(1)(event)}
-        onContextMenu={(e) => e.preventDefault()}
-      >
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <path d="M12 6v12M6 12h12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
-      </button>
+        <div
+          className={`cash-amount-field${atMax ? " is-at-max" : ""}`}
+          onAnimationEnd={(event: AnimationEvent<HTMLDivElement>) => {
+            if (event.target !== event.currentTarget) return;
+            if (event.animationName !== "cash-max-shake") return;
+            setAtMax(false);
+          }}
+        >
+          {prefix ? <span className="cash-amount-prefix" aria-hidden="true">{prefix}</span> : null}
+          <span className="sr-only" aria-live="polite">
+            {maxAnnouncement}
+          </span>
+          <input
+            ref={inputRef}
+            autoFocus={autoFocus}
+            inputMode={allowDecimal ? "decimal" : "numeric"}
+            pattern={allowDecimal ? "[0-9,]*[.]?[0-9]*" : "[0-9,]*"}
+            placeholder="0"
+            aria-label={ariaLabel}
+            value={displayValue}
+            size={growChars}
+            onChange={onInput}
+            onKeyDown={(e) => {
+              if (e.key.length === 1 && !/[0-9.]/.test(e.key) && !(allowDecimal && e.key === ".")) {
+                if (!e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
+              }
+              if (!allowDecimal && e.key === ".") e.preventDefault();
+            }}
+          />
+          {suffix ? <span className="cash-amount-suffix" aria-hidden="true">{suffix}</span> : null}
+        </div>
+
+        <button
+          type="button"
+          className="cash-stepper pressable"
+          aria-label={`Increase ${ariaLabel}`}
+          title={atMaxLimit ? `Already at ${prefix}${MAX_PRICE.toLocaleString()} maximum` : undefined}
+          aria-describedby={atMaxLimit ? limitHintId : undefined}
+          disabled={atMaxLimit}
+          onPointerDown={(event) => onStepperPointerDown(1)(event)}
+          onPointerUp={onStepperPointerUp}
+          onPointerCancel={onStepperPointerUp}
+          onLostPointerCapture={stopHold}
+          onClick={(event) => onStepperClick(1)(event)}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <path d="M12 6v12M6 12h12" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          </svg>
+        </button>
+      </div>
+      {limitHint ? (
+        <p id={limitHintId} className="cash-amount-hint" aria-live="polite">
+          {limitHint}
+        </p>
+      ) : null}
     </div>
   );
 }

@@ -29,6 +29,11 @@ export default function UnitsSetup({
 
   const wageNum = parseFloat(wage);
   const canOpen = wageNum > 0;
+  const openDisabledReason = !canOpen
+    ? wage.trim() === ""
+      ? "Pick a range or enter a take-home hourly rate above $0 to open RealCost."
+      : "Enter a take-home hourly rate above $0 to open RealCost."
+    : null;
   const progress = `${step + 1} of ${TOTAL_STEPS}`;
 
   const handleBucketSelect = (id: WageBucketId) => {
@@ -148,7 +153,7 @@ export default function UnitsSetup({
                   ref={wageInputRef}
                   autoFocus={bucket === "custom" || bucket === null}
                   inputMode="decimal"
-                  placeholder="15.00"
+                  placeholder="e.g. 20"
                   value={wage}
                   onChange={(event) => {
                     setBucket("custom");
@@ -173,11 +178,17 @@ export default function UnitsSetup({
                   type="button"
                   className="primary-action pressable"
                   disabled={!canOpen}
+                  aria-describedby={openDisabledReason ? "onboarding-open-hint" : undefined}
                   onClick={finish}
                 >
                   Open RealCost
                 </button>
               </div>
+              {openDisabledReason ? (
+                <p id="onboarding-open-hint" className="field-hint" aria-live="polite">
+                  {openDisabledReason}
+                </p>
+              ) : null}
             </div>
           )}
         </div>

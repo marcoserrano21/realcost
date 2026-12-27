@@ -8,7 +8,9 @@
   z-index: 40;
   display: flex;
   justify-content: space-around;
+  width: auto;
   max-width: 28rem;
+  box-sizing: border-box;
   margin-inline: auto;
   padding: 8px 10px;
   /* Glass: frosted ink panel over aurora */
@@ -30,10 +32,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  flex: 1 1 0;
   gap: 3px;
-  min-width: 64px;
+  min-width: 0;
+  max-width: 96px;
   min-height: 44px;
-  padding: 6px 14px;
+  padding: 6px 8px;
   color: var(--subtle);
   font-size: 0.7rem;
   text-decoration: none;
@@ -42,6 +46,16 @@
     color 180ms ease,
     transform 120ms ease,
     background-color 180ms ease;
+}
+
+@media (max-width: 360px) {
+  .tab-bar {
+    padding: 6px;
+  }
+
+  .tab-item {
+    padding: 6px 4px;
+  }
 }
 
 .tab-item:hover {

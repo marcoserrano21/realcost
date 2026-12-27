@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, Fragment } from "react";
+import { useEffect, useMemo, useRef, useState, Fragment } from "react";
 import Link from "next/link";
 import { formatHours, formatMoney } from "@/lib/calc";
 import {
@@ -17,12 +17,16 @@ import {
 import { getFeedEmptyCopy } from "@/lib/copy";
 import { bandLabel, encodeComparison, hoursToBand, shareText } from "@/lib/sharing";
 import { shareLink } from "@/lib/nativeShare";
+import { formatShareFeedback, type ShareFeedback } from "@/lib/shareFeedback";
+import { clearCardNoteDraft, getCardNoteDraft, setCardNoteDraft } from "@/lib/sharedNotes";
 import { track } from "@/lib/analytics";
 import PageEnter from "@/components/PageEnter";
 import ScreenHeader from "@/components/ScreenHeader";
 import TappableExpandCard from "@/components/TappableExpandCard";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import BounceLoader from "@/components/BounceLoader";
+import CopyConfirm from "@/components/CopyConfirm";
+import ShareFeedbackNote from "@/components/ShareFeedbackNote";
 import { TrashIcon } from "@/components/icons";
 
 const PAGE_SIZE = 10;
@@ -51,6 +55,8 @@ function SharedCard({
   index,
   isEditing,
   editNote,
+  reshareFeedback,
+  reshareButtonLabel,
   onToggle,
   onEditNote,
   onSave,
@@ -61,6 +67,8 @@ function SharedCard({
   index: number;
   isEditing: boolean;
   editNote: string;
+  reshareFeedback: ShareFeedback | null;
+  reshareButtonLabel: string;
   onToggle: () => void;
   onEditNote: (value: string) => void;
   onSave: () => void;
@@ -167,7 +175,10 @@ function SharedCard({
               Save
             </button>
             <button type="button" className="secondary-action pressable" onClick={onReshare}>
-              Reshare
+              <CopyConfirm
+                label={reshareButtonLabel || "Reshare"}
+                labels={["Reshare", "Link copied", "Shared", "Copy failed"]}
+              />
             </button>
             <button
               type="button"
@@ -179,6 +190,17 @@ function SharedCard({
               <TrashIcon />
             </button>
           </div>
+          {reshareFeedback ? (
+            <div
+              className="edit-stagger"
+              style={{
+                ["--stagger-i" as string]:
+                  entry.role === "received" && entry.myRate != null && entry.myRate > 0 ? 3 : 2,
+              }}
+            >
+              <ShareFeedbackNote feedback={reshareFeedback} />
+            </div>
+          ) : null}
         </div>
       </div>
     </TappableExpandCard>
@@ -188,11 +210,24 @@ function SharedCard({
 export default function FeedPage() {
   const units = useUnits();
   const tone = usePersonalization().tone;
-  const log = useComparisonLog() ?? EMPTY_COMPARISONS
-  const [copied, setCopied] = useState(false);
+  const log = useComparisonLog() ?? EMPTY_COMPARISONS;
+  const [reshareState, setReshareState] = useState<{
+    entryId: string;
+    feedback: ShareFeedback;
+    buttonActive: boolean;
+  } | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [editNote, setEditNote] = useState("");
+  const [draftNotes, setDraftNotes] = useState<Record<string, string>>({});
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const buttonTimerRef = useRef<number | null>(null);
+  const feedbackTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (buttonTimerRef.current != null) window.clearTimeout(buttonTimerRef.current);
+      if (feedbackTimerRef.current != null) window.clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
   const pageKey = String(log.length);
   const [paging, setPaging] = useState({ key: pageKey, page: 0 });
   const page = paging.key === pageKey ? paging.page : 0;
@@ -263,45 +298,72 @@ export default function FeedPage() {
   }
 
   const openEdit = (entry: ComparisonEntry) => {
-    if (editingId === entry.id) {
-      setEditingId(null);
-      return;
-    }
-    setEditingId(entry.id);
-    setEditNote(entry.note ?? "");
+    setEditingId((current) => (current === entry.id ? null : entry.id));
   };
 
   const handleSaveEdit = (entry: ComparisonEntry) => {
-    updateComparisonEntry(entry.id, {
-      note: editNote.trim() || undefined,
-    });
+    const note = getCardNoteDraft(draftNotes, entry.id, entry.note).trim() || undefined;
+    updateComparisonEntry(entry.id, { note });
     track("comparison_updated", { role: entry.role });
+    setDraftNotes((prev) => clearCardNoteDraft(prev, entry.id));
     setEditingId(null);
   };
 
   const confirmDelete = () => {
     if (!pendingDeleteId) return;
     deleteComparisonEntry(pendingDeleteId);
+    setDraftNotes((prev) => clearCardNoteDraft(prev, pendingDeleteId));
     setPendingDeleteId(null);
     setEditingId(null);
   };
 
   const handleReshare = async (entry: ComparisonEntry) => {
     const band = hoursToBand(entry.hours);
+    const bandText = bandLabel(band);
+    const priceText = formatMoney(entry.price);
     const shareUrl = encodeComparison(
       window.location.origin,
       { price: entry.price },
       { shareId: entry.shareId, band }
     );
-    const text = shareText(formatMoney(entry.price), { bandLabel: bandLabel(band) });
+    const text = shareText(priceText, { bandLabel: bandText });
     const result = await shareLink({
       title: "What does this actually cost you?",
       text,
       url: shareUrl,
     });
-    if (result === "copied") {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+    const feedback = formatShareFeedback(result, {
+      priceLabel: priceText,
+      bandLabel: bandText,
+      kind: "reshare",
+      url: shareUrl,
+    });
+    if (buttonTimerRef.current != null) {
+      window.clearTimeout(buttonTimerRef.current);
+      buttonTimerRef.current = null;
+    }
+    if (feedbackTimerRef.current != null) {
+      window.clearTimeout(feedbackTimerRef.current);
+      feedbackTimerRef.current = null;
+    }
+    setReshareState({
+      entryId: entry.id,
+      feedback,
+      buttonActive: Boolean(feedback.buttonLabel),
+    });
+    if (feedback.buttonLabel) {
+      buttonTimerRef.current = window.setTimeout(() => {
+        setReshareState((prev) =>
+          prev && prev.entryId === entry.id ? { ...prev, buttonActive: false } : prev
+        );
+        buttonTimerRef.current = null;
+      }, 2200);
+    }
+    if (result !== "failed") {
+      feedbackTimerRef.current = window.setTimeout(() => {
+        setReshareState((prev) => (prev && prev.entryId === entry.id ? null : prev));
+        feedbackTimerRef.current = null;
+      }, 6000);
     }
   };
 
@@ -332,9 +394,17 @@ export default function FeedPage() {
               entry={entry}
               index={index}
               isEditing={editingId === entry.id}
-              editNote={editNote}
+              editNote={getCardNoteDraft(draftNotes, entry.id, entry.note)}
+              reshareFeedback={reshareState?.entryId === entry.id ? reshareState.feedback : null}
+              reshareButtonLabel={
+                reshareState?.entryId === entry.id && reshareState.buttonActive
+                  ? reshareState.feedback.buttonLabel
+                  : ""
+              }
               onToggle={() => openEdit(entry)}
-              onEditNote={setEditNote}
+              onEditNote={(value) =>
+                setDraftNotes((prev) => setCardNoteDraft(prev, entry.id, value))
+              }
               onSave={() => handleSaveEdit(entry)}
               onReshare={() => void handleReshare(entry)}
               onDelete={() => setPendingDeleteId(entry.id)}
@@ -348,11 +418,7 @@ export default function FeedPage() {
   return (
     <main className="screen-shell">
       <PageEnter className="w-full max-w-sm flex flex-col gap-5 items-center">
-        <ScreenHeader title="Shared" kicker="Prices you sent, and replies you open here.">
-          <p className={`header-copied text-xs text-[var(--success)]${copied ? " is-on" : ""}`} aria-hidden={copied ? undefined : true}>
-            Link copied
-          </p>
-        </ScreenHeader>
+        <ScreenHeader title="Shared" kicker="Prices you sent, and replies you open here." />
 
         <div className="shared-honesty surface-card w-full">
           <p>How this works: a link carries the price and an hours range, like about 3 to 5 hours. Never your wage or exact hours. Your friend works out their own number on their device. When they send a reply link and you open it here, this list updates on this device only. Your wage and history do not sync to a server.</p>
