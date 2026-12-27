@@ -139,7 +139,9 @@
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    /* none, not translate3d(0,0,0): fill-mode both would retain a
+       composited layer, ghosting background-clip:text headings. */
+    transform: none;
   }
 }
 

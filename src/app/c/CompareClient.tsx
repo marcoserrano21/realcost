@@ -294,7 +294,7 @@ export default function CompareClient() {
         <CompareBrandBar />
         {!revealed ? (
           <p className="compare-about">
-            <span className="compare-about-title">What is RealCost?</span>
+            <span className="compare-about-title">What is RealCost?</span>{" "}
             Turn any price into hours of your work, privately on your device.
           </p>
         ) : null}
@@ -303,7 +303,7 @@ export default function CompareClient() {
           <p className="text-[var(--muted)] text-sm">What does this cost in hours of your life?</p>
           {senderBandLabel ? (
             <p className="text-[var(--foreground)] text-sm font-medium">
-              It cost them {senderBandLabel}.
+              It cost them{" "}{senderBandLabel}.
             </p>
           ) : null}
           {!revealed ? (
