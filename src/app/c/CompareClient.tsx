@@ -27,6 +27,7 @@ import {
   isRevealHistoryState,
   shouldRevealFromHistoryState,
 } from "@/lib/compareHistory";
+import HoursOdometer from "@/components/HoursOdometer";
 import LifeSpanGloss from "@/components/LifeSpanGloss";
 import PageEnter from "@/components/PageEnter";
 import CopyConfirm from "@/components/CopyConfirm";
@@ -360,11 +361,7 @@ export default function CompareClient() {
         ) : myResult ? (
           <>
               <div className="compare-ritual-reveal w-full flex flex-col items-center gap-3">
-                <span className="hours-display" aria-hidden="true">
-                  <span key={formatHours(myResult.hours)} className="result-hours hours-value">
-                    {formatHours(myResult.hours)}
-                  </span>
-                </span>
+                <HoursOdometer hours={myResult.hours} className="result-hours" announce={false} />
                 <span className="text-[var(--subtle)] text-sm" aria-hidden="true">of your work</span>
                 <LifeSpanGloss hours={myResult.hours} className="result-life-span" />
                 {senderBandLabel ? (

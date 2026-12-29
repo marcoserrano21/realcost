@@ -1,3 +1,11 @@
+html.light .digit-reel-num,
+html.light .digit-reel-unit,
+html.light .digit-reel-gap {
+  background: none;
+  color: var(--foreground);
+  -webkit-text-fill-color: var(--foreground);
+}
+
 /* Explicit light theme (class-driven so Settings toggle works) */
 html.light {
   color-scheme: light;
