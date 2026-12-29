@@ -106,7 +106,8 @@ html[data-reduce-motion="true"] .progress-track span {
   transition: none !important;
 }
 
-html[data-reduce-motion="true"] .bounce-loader-circle {
+html[data-reduce-motion="true"] .bounce-loader-circle,
+html[data-reduce-motion="true"] .skeleton-block {
   animation: none !important;
   transform: none !important;
 }

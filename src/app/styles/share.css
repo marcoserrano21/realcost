@@ -39,7 +39,7 @@
   font-weight: 650;
   letter-spacing: -0.01em;
   background: transparent;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 999px;
 }
 
@@ -49,8 +49,8 @@
 }
 
 .share-format-pill-option:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus-inset);
+  outline-offset: -3px;
 }
 
 html[data-reduce-motion="true"] .share-format-pill-thumb,

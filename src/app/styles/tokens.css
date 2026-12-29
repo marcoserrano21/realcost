@@ -16,6 +16,7 @@
   --action-text: #7aa2ff;
   --action-contrast: #ffffff;
   --focus: #9db8ff;
+  --focus-inset: rgb(255 255 255 / 48%);
   --champagne: #d4b483;
   --success: #34d399;
   --gradient-aurora: radial-gradient(130% 90% at 8% -4%, rgb(59 110 245 / 34%), transparent 52%),

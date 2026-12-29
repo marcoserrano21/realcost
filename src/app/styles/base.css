@@ -38,7 +38,6 @@ textarea {
   font-size: 1rem;
 }
 
-button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
@@ -46,6 +45,15 @@ summary:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
+}
+
+button:focus-visible,
+a.primary-action:focus-visible,
+a.secondary-action:focus-visible,
+a.destructive-action:focus-visible,
+a.compare-escape-link:focus-visible {
+  outline: 2px solid var(--focus-inset);
+  outline-offset: -3px;
 }
 
 #main-content:focus {

@@ -60,6 +60,17 @@
   line-height: 1.45;
 }
 
+.settings-backup-status {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.settings-backup-status.is-error {
+  color: var(--destructive-text);
+}
+
 .settings-accordion {
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -78,7 +89,7 @@
   text-align: left;
   color: var(--foreground);
   background: transparent;
-  border: 0;
+  border: 1px solid transparent;
 }
 
 .settings-accordion-trigger strong {
@@ -167,7 +178,7 @@
   font-size: 0.8rem;
   font-weight: 600;
   background: transparent;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 9px;
 }
 

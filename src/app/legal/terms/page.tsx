@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <LegalShell title="Terms of Use">
-      <p className="legal-meta">Effective date: September 18, 2026 · Last updated: September 18, 2026</p>
+      <p className="legal-meta">Effective date: December 29, 2026 · Last updated: December 29, 2026</p>
 
       <h2>1. Agreement to these Terms</h2>
       <p>
@@ -34,8 +34,8 @@ export default function TermsPage() {
       <p>
         RealCost is a privacy-first calculator that estimates how long you would need to work to afford a price, based
         on a take-home hourly rate and reference units you enter on your device. Features may include decision logging,
-        sharing comparison links, theme and motion preferences, and local history. Features may change as we improve
-        the product.
+        sharing comparison links, theme and motion preferences, local history, and local JSON backup export and
+        restore. Features may change as we improve the product.
       </p>
 
       <h2>4. Not professional advice</h2>
@@ -50,8 +50,9 @@ export default function TermsPage() {
       <p>
         The current App does not require creating an account and does not process payments or store your wage on our
         servers as part of the core local-first design. Information you enter is primarily stored in your browser on
-        your device. You are responsible for securing that device and for any consequences of sharing screenshots or
-        links that reveal information you prefer to keep private.
+        your device. You are responsible for securing that device, any JSON backup file you export (which includes
+        your hourly rate and history), and any consequences of sharing screenshots or links that reveal information
+        you prefer to keep private.
       </p>
 
       <h2>6. Your responsibilities</h2>
@@ -146,9 +147,9 @@ export default function TermsPage() {
 
       <h2>18. Contact</h2>
       <p>
-        Questions about these Terms: use the contact method published with the App deployment or the project
-        repository maintainers for this RealCost instance. Do not send sensitive wage data by email unless you
-        intentionally choose to.
+        Questions about these Terms:{" "}
+        <a href="mailto:hello@serranosignal.com">hello@serranosignal.com</a>. Do not send sensitive wage data by
+        email unless you intentionally choose to.
       </p>
     </LegalShell>
   );

@@ -305,16 +305,26 @@ html[data-reduce-motion="true"] .cash-amount-field.is-at-max {
 /* Borders match History icons — bought mint, thinking cobalt, skipped champagne */
 .choice-chip-bought {
   border-color: color-mix(in srgb, var(--success) 48%, var(--border));
+  box-shadow: none;
+  filter: none;
 }
 
 .choice-chip-bought:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--success) 78%, var(--border));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--success) 16%, transparent);
+  box-shadow: none;
+  filter: none;
+}
+
+.choice-chip-bought:active,
+.choice-chip-bought:focus-visible {
+  box-shadow: none;
+  filter: none;
 }
 
 .choice-chip-bought.choice-chip-active {
   border-color: var(--success);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--success) 28%, transparent);
+  box-shadow: none;
+  filter: none;
 }
 
 .choice-chip-thinking {
@@ -323,12 +333,10 @@ html[data-reduce-motion="true"] .cash-amount-field.is-at-max {
 
 .choice-chip-thinking:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--action) 78%, var(--border));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--action) 16%, transparent);
 }
 
 .choice-chip-thinking.choice-chip-active {
   border-color: var(--action);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--action) 28%, transparent);
 }
 
 .choice-chip-skipped {
@@ -337,17 +345,14 @@ html[data-reduce-motion="true"] .cash-amount-field.is-at-max {
 
 .choice-chip-skipped:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--champagne) 78%, var(--border));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--champagne) 16%, transparent);
   color: var(--champagne);
 }
 
 .choice-chip-skipped.choice-chip-active {
   border-color: var(--champagne);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--champagne) 28%, transparent);
 }
 
 .choice-chip-emphasize {
   border-color: color-mix(in srgb, var(--champagne) 65%, var(--border));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--champagne) 22%, transparent);
   color: var(--champagne);
 }

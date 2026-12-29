@@ -100,6 +100,7 @@
   font-weight: 500;
   line-height: 1.15;
   text-decoration: none;
+  border: 1px solid transparent;
   border-radius: 15px;
   transition:
     color 180ms ease,
@@ -161,8 +162,8 @@
 }
 
 .tab-item:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus-inset);
+  outline-offset: -3px;
 }
 
 .tab-item-active {
