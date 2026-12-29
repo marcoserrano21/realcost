@@ -2,24 +2,43 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import CompareClient from "./CompareClient";
 import BounceLoader from "@/components/BounceLoader";
-import { compareOgCopy } from "@/lib/compareOg";
+import { OG_IMAGE_SIZE } from "@/lib/ogImage";
+import { buildCompareMetadataCopy, buildOgImageUrl, parseOgParams } from "@/lib/ogParams";
 
-const og = compareOgCopy();
-
-export const metadata: Metadata = {
-  title: og.title,
-  description: og.description,
-  openGraph: {
-    title: og.title,
-    description: og.description,
-    type: "website",
-  },
-  twitter: {
-    card: "summary",
-    title: og.title,
-    description: og.description,
-  },
+type ComparePageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
+
+export async function generateMetadata({ searchParams }: ComparePageProps): Promise<Metadata> {
+  const resolved = await searchParams;
+  const parsed = parseOgParams(resolved);
+  const copy = buildCompareMetadataCopy(parsed);
+  const ogImageUrl = buildOgImageUrl(parsed);
+
+  return {
+    title: copy.title,
+    description: copy.description,
+    openGraph: {
+      title: copy.title,
+      description: copy.description,
+      type: "website",
+      images: [
+        {
+          url: ogImageUrl,
+          width: OG_IMAGE_SIZE.width,
+          height: OG_IMAGE_SIZE.height,
+          alt: copy.imageAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: copy.title,
+      description: copy.description,
+      images: [ogImageUrl],
+    },
+  };
+}
 
 export default function ComparePage() {
   return (
