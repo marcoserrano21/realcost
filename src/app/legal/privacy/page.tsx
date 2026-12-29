@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <LegalShell title="Privacy Notice">
-      <p className="legal-meta">Effective date: September 18, 2026 · Last updated: December 24, 2026</p>
+      <p className="legal-meta">Effective date: December 29, 2026 · Last updated: December 29, 2026</p>
 
       <h2>1. Who we are and scope</h2>
       <p>
@@ -33,10 +33,13 @@ export default function PrivacyPage() {
           but the link does not contain the exact wage or exact hours.
         </li>
         <li>
-          RealCost sends limited product-usage events to its first-party analytics endpoint, and to Google
-          Analytics only if you accept the analytics banner. Both exclude wages, exact hours, names, and
-          purchase amounts. Declining, or sending Do Not Track / Global Privacy Control, keeps Google
-          Analytics off entirely.
+          If you export a backup from Settings, RealCost generates a local JSON file on your device containing
+          your rate, preferences, and history. That file stays yours and is never uploaded to us.
+        </li>
+        <li>
+          Google Analytics 4 loads only after you accept the analytics banner. It sends page pathnames only
+          (query strings and hashes stripped) plus allowlisted usage labels—never your wage, hours, prices, or
+          name. Declining, or sending Do Not Track / Global Privacy Control, keeps Google Analytics off entirely.
         </li>
       </ul>
 
@@ -45,15 +48,16 @@ export default function PrivacyPage() {
       <ul>
         <li>Take-home hourly rate and reference units (shift length, reference spend, custom labels)</li>
         <li>Optional display name</li>
-        <li>Personalization (tone, spending focus) and appearance preferences (theme, motion)</li>
-        <li>Decision history (price, hours estimate, Bought / Thinking / Skipped, category, timestamps)</li>
+        <li>Personalization (spending focus) and appearance preferences (theme, motion)</li>
+        <li>Decision history (price, hours estimate, Bought / Thinking / Skipped, timestamps, and optional legacy category labels)</li>
         <li>Comparison history (sent/received prices and hours, timestamps)</li>
         <li>Onboarding / welcome flags and a local analytics event queue</li>
       </ul>
       <p>
         This information is stored using browser storage (such as localStorage) on the device and browser profile you
         use. Clearing site data, using Reset in Settings, or switching browsers/devices will remove or isolate that
-        data.
+        data. If you choose to export a JSON backup file from Settings, that file is created in your browser and
+        downloaded directly to your device; it includes your hourly rate and history, so keep it private.
       </p>
 
       <h2>4. Information we process when you use hosting and sharing</h2>
@@ -83,17 +87,17 @@ export default function PrivacyPage() {
 
       <h2>6. Analytics</h2>
       <p>
-        The App sends limited product-usage events (for example that a calculation, share, or comparison happened,
-        with a timestamp and a small set of allowlisted labels such as share method) to a first-party analytics
-        endpoint by default. That endpoint sanitizes fields against an allowlist and does not write events to an
-        application database. Separately, if and only if you accept the analytics banner, the same allowlisted
-        events plus page views (page path only, never the share-link query string that carries a price and hours
-        range) are sent to Google Analytics 4. The Google tag does not load before you accept, and it never
-        loads if you decline or your browser sends Do Not Track or Global Privacy Control. You can change your
-        choice anytime in Settings under Analytics. Events exclude wages, exact hours, names, emails, and
-        purchase amounts, advertising personalization signals are disabled, and events are not used to sell
-        advertising profiles. This is different from syncing your wage or decision history: that personal data
-        is not sent to any server.
+        Google Analytics 4 loads if and only if you click Accept in the analytics banner. Before you accept, if
+        you decline, or if your browser sends Do Not Track (DNT) or Global Privacy Control (GPC), the Google tag
+        never loads and no events are sent. When enabled, GA4 receives page pathnames only (query strings and
+        hashes—including share-link prices and hours ranges—are stripped) plus allowlisted product-usage event
+        labels. Wages, exact hours, purchase prices, names, and emails are never sent, advertising personalization
+        signals are disabled, and you can change your choice anytime in Settings under Analytics.
+      </p>
+      <p>
+        Separately, a small local event queue lives in your browser and uses the same strict allowlist. It stays
+        on your device unless a deployment configures a first-party analytics endpoint. Neither mechanism syncs
+        your wage or decision history to a server.
       </p>
 
       <h2>7. Cookies and similar technologies</h2>
@@ -149,6 +153,7 @@ export default function PrivacyPage() {
       <ul>
         <li>Choose whether to share a comparison, knowing the link reveals a broad hours range</li>
         <li>Change theme and motion preferences</li>
+        <li>Export or restore your local data as a JSON backup file in Settings</li>
         <li>Edit or clear decision and comparison history on device</li>
         <li>Reset RealCost to wipe local App data</li>
         <li>Clear browser site data</li>
@@ -162,8 +167,8 @@ export default function PrivacyPage() {
 
       <h2>14. Do Not Track / Global Privacy Control</h2>
       <p>
-        The MVP does not alter behavior based on browser Do Not Track signals beyond our default privacy-safe design.
-        We aim to minimize tracking by design.
+        RealCost honors browser Do Not Track (DNT) and Global Privacy Control (GPC) signals. When either signal is
+        active, Google Analytics 4 stays completely off and the consent banner is suppressed.
       </p>
 
       <h2>15. Changes to this Notice</h2>
@@ -174,8 +179,9 @@ export default function PrivacyPage() {
 
       <h2>16. Contact</h2>
       <p>
-        Privacy questions: contact the operators of this RealCost deployment (project maintainers or the contact listed
-        with the live site). Please do not email your wage or full decision history unless necessary for your request.
+        Privacy questions:{" "}
+        <a href="mailto:hello@serranosignal.com">hello@serranosignal.com</a>. Please do not email your wage or
+        full decision history unless necessary for your request.
       </p>
     </LegalShell>
   );

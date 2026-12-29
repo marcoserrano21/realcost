@@ -1,9 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, type ChangeEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DEFAULT_UNITS } from "@/lib/calc";
+import {
+  MAX_BACKUP_BYTES,
+  backupFilename,
+  buildBackup,
+  parseAndValidateBackup,
+  restoreBackup,
+  serializeBackup,
+  type BackupSummary,
+  type RealCostBackup,
+} from "@/lib/backup";
 import {
   clearAllData,
   resetOnboarding,
@@ -40,7 +50,10 @@ function SettingsForm({ seed }: { seed: Baseline }) {
   const [saved, setSaved] = useState(false);
   const [unitsOpen, setUnitsOpen] = useState(false);
   const [baseline, setBaseline] = useState<Baseline>(seed);
-  const [confirmAction, setConfirmAction] = useState<"reset" | "replay" | null>(null);
+  const [confirmAction, setConfirmAction] = useState<"reset" | "replay" | "export" | "import" | null>(null);
+  const [pendingImport, setPendingImport] = useState<{ backup: RealCostBackup; summary: BackupSummary } | null>(null);
+  const [backupFeedback, setBackupFeedback] = useState<{ tone: "status" | "error"; text: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const wageNum = parseFloat(wage);
   const dirty =
@@ -82,6 +95,38 @@ function SettingsForm({ seed }: { seed: Baseline }) {
 
   const handleRedoOnboarding = () => setConfirmAction("replay");
 
+  const handleExportRequest = () => {
+    setBackupFeedback(null);
+    setConfirmAction("export");
+  };
+
+  const handleImportTrigger = () => {
+    setBackupFeedback(null);
+    fileInputRef.current?.click();
+  };
+
+  const handleImportFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (file.size > MAX_BACKUP_BYTES) {
+      setBackupFeedback({ tone: "error", text: "That file is too large. Backups must be under 5 MB." });
+      return;
+    }
+    try {
+      const text = await file.text();
+      const result = parseAndValidateBackup(text);
+      if (!result.ok) {
+        setBackupFeedback({ tone: "error", text: result.error });
+        return;
+      }
+      setPendingImport({ backup: result.backup, summary: result.summary });
+      setConfirmAction("import");
+    } catch {
+      setBackupFeedback({ tone: "error", text: "Could not read that file. Please try again." });
+    }
+  };
+
   const runConfirmAction = () => {
     if (confirmAction === "reset") {
       clearAllData();
@@ -95,8 +140,57 @@ function SettingsForm({ seed }: { seed: Baseline }) {
       window.dispatchEvent(new Event("realcost:units-updated"));
       setConfirmAction(null);
       router.replace("/");
+      return;
+    }
+    if (confirmAction === "export") {
+      try {
+        const json = serializeBackup(buildBackup());
+        const blob = new Blob([json], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = backupFilename();
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setBackupFeedback({ tone: "status", text: "Backup downloaded to this device." });
+      } catch {
+        setBackupFeedback({ tone: "error", text: "Could not create a backup file on this device." });
+      }
+      setConfirmAction(null);
+      return;
+    }
+    if (confirmAction === "import" && pendingImport) {
+      try {
+        const { backup } = pendingImport;
+        restoreBackup(backup);
+        const restoredUnits = backup.data.units;
+        const nextBaseline: Baseline = {
+          wage: restoredUnits ? String(restoredUnits.hourlyWage) : "",
+          shiftHours: restoredUnits ? String(restoredUnits.shiftHours) : String(DEFAULT_UNITS.shiftHours),
+          dinnerCost: restoredUnits ? String(restoredUnits.dinnerCost) : String(DEFAULT_UNITS.dinnerCost),
+          dinnerLabel: restoredUnits?.dinnerLabel?.trim() || DEFAULT_UNITS.dinnerLabel || "dinner out",
+          name: backup.data.name,
+        };
+        setWage(nextBaseline.wage);
+        setShiftHours(nextBaseline.shiftHours);
+        setDinnerCost(nextBaseline.dinnerCost);
+        setDinnerLabel(nextBaseline.dinnerLabel);
+        setName(nextBaseline.name);
+        setBaseline(nextBaseline);
+        setBackupFeedback({ tone: "status", text: "Backup restored on this device." });
+      } catch {
+        setBackupFeedback({ tone: "error", text: "Could not restore that backup on this device." });
+      }
+      setPendingImport(null);
+      setConfirmAction(null);
     }
   };
+
+  const importBody = pendingImport
+    ? `This replaces your current local data on this device (${pendingImport.summary.hasRate ? "saved rate" : "no saved rate"}, ${pendingImport.summary.decisionCount} decision${pendingImport.summary.decisionCount === 1 ? "" : "s"}, ${pendingImport.summary.comparisonCount} comparison${pendingImport.summary.comparisonCount === 1 ? "" : "s"}). You can’t undo it.`
+    : "This replaces your current local data on this device.";
 
   return (
     <main id="main-content" tabIndex={-1} className="screen-shell settings-shell">
@@ -197,6 +291,39 @@ function SettingsForm({ seed }: { seed: Baseline }) {
           </p>
         </SettingsSection>
 
+        <SettingsSection
+          title="Backup & restore"
+          description="Save a JSON copy of your local data or restore one on this device."
+        >
+          <p className="settings-inline-note">
+            Your file stays yours and is never uploaded. Your hourly rate is included only inside your own backup file.
+          </p>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden="true"
+            onChange={(e) => void handleImportFile(e)}
+          />
+          <button type="button" className="secondary-action pressable w-full" onClick={handleExportRequest}>
+            Export backup (JSON)
+          </button>
+          <button type="button" className="secondary-action pressable w-full" onClick={handleImportTrigger}>
+            Import backup
+          </button>
+          {backupFeedback ? (
+            <p
+              className={`settings-backup-status${backupFeedback.tone === "error" ? " is-error" : ""}`}
+              role={backupFeedback.tone === "error" ? "alert" : "status"}
+              aria-live="polite"
+            >
+              {backupFeedback.text}
+            </p>
+          ) : null}
+        </SettingsSection>
+
         <SettingsSection title="Device">
           <button type="button" className="secondary-action pressable w-full" onClick={handleRedoOnboarding}>
             Replay onboarding
@@ -206,6 +333,27 @@ function SettingsForm({ seed }: { seed: Baseline }) {
           </button>
         </SettingsSection>
       </PageEnter>
+      <ConfirmDialog
+        open={confirmAction === "export"}
+        title="Export your local data?"
+        body="This downloads a readable JSON file with your take-home rate, name, decision history, comparisons, and appearance settings. Keep it private—anyone with the file can see your rate."
+        confirmLabel="Download JSON"
+        destructive={false}
+        onConfirm={runConfirmAction}
+        onCancel={() => setConfirmAction(null)}
+      />
+      <ConfirmDialog
+        open={confirmAction === "import" && pendingImport !== null}
+        title="Restore this backup?"
+        body={importBody}
+        confirmLabel="Restore backup"
+        destructive={false}
+        onConfirm={runConfirmAction}
+        onCancel={() => {
+          setPendingImport(null);
+          setConfirmAction(null);
+        }}
+      />
       <ConfirmDialog
         open={confirmAction === "reset"}
         title="Reset RealCost?"

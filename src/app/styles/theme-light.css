@@ -23,6 +23,7 @@ html.light {
   --action-grad-end: #2f5de8;
   --action-text: #1e45b8;
   --focus: #2f5de8;
+  --focus-inset: rgb(18 19 26 / 48%);
   --champagne: #8a6635;
   --gradient-aurora: radial-gradient(120% 80% at 10% 0%, rgb(47 93 232 / 16%), transparent 55%),
     radial-gradient(90% 70% at 95% 12%, rgb(212 180 131 / 18%), transparent 48%),
@@ -64,6 +65,10 @@ html.light {
   --sidebar: #ffffff;
   --sidebar-foreground: #12131a;
   --sidebar-border: #cfd5e6;
+}
+
+html.light .primary-action:focus-visible {
+  outline-color: rgb(255 255 255 / 78%);
 }
 
 html.light .brand-wordmark {
