@@ -7,6 +7,9 @@
   display: inline-flex;
   justify-content: center;
   align-items: baseline;
+  width: 100%;
+  min-height: 1em;
+  font-variant-numeric: tabular-nums;
 }
 
 .hours-value {
