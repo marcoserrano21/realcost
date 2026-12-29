@@ -242,7 +242,7 @@ test("decision flow works without category and uses frozen gentle voice", () => 
   );
 });
 
-test("source guards confirm deleted components, category_selected, and odometer are gone", () => {
+test("source guards confirm deleted components and category_selected are gone", () => {
   const files = [
     "../app/page.tsx",
     "../app/history/page.tsx",
@@ -255,8 +255,6 @@ test("source guards confirm deleted components, category_selected, and odometer 
     "CategoryPicker",
     "CompactSelect",
     "PersonalizationFields",
-    "HoursOdometer",
-    "DigitReels",
     "copyMatrix",
     "category_selected",
   ];
@@ -268,21 +266,19 @@ test("source guards confirm deleted components, category_selected, and odometer 
     }
   }
 
-  // aria-live="polite" on all three hours displays
+  // aria-live="polite" on Result/Compare hours displays (onboarding is aria-hidden proof)
   for (const file of [
     "../components/ResultCard.tsx",
     "../app/c/CompareClient.tsx",
-    "../components/OnboardingCostPreview.tsx",
   ]) {
     const src = readSource(file);
     assert.match(src, /aria-live="polite"/, `${file} must have aria-live="polite"`);
   }
 
-  // OnboardingCostPreview renders final value directly with no intermediate start values
+  // OnboardingCostPreview rolls money/hours with original reels (restored Dec 29)
   const previewSrc = readSource("../components/OnboardingCostPreview.tsx");
-  assert.doesNotMatch(previewSrc, /MONEY_START|HOURS_START|setTimeout|useEffect/);
-  assert.match(previewSrc, /PREVIEW_PRICE\s*=\s*120/);
-  assert.match(previewSrc, /PREVIEW_HOURS\s*=\s*8/);
+  assert.match(previewSrc, /HoursOdometer/);
+  assert.match(previewSrc, /NumberReels/);
 
   // Reduced-motion stylesheet turns off hours-value animation immediately
   const reduceMotionCss = readSource("../app/styles/reduce-motion.css");

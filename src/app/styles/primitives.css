@@ -124,6 +124,7 @@
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
+  min-height: 1em;
   max-width: 100%;
   overflow-wrap: anywhere;
   word-break: break-word;

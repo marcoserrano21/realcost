@@ -1,7 +1,8 @@
 "use client";
 
-import { formatDinners, formatHours, formatHoursSpoken, formatMoney, formatShifts } from "@/lib/calc";
+import { formatDinners, formatHoursSpoken, formatMoney, formatShifts } from "@/lib/calc";
 import type { RealCostResult } from "@/lib/calc";
+import HoursOdometer from "@/components/HoursOdometer";
 import LifeSpanGloss from "@/components/LifeSpanGloss";
 
 export default function ResultCard({
@@ -16,7 +17,6 @@ export default function ResultCard({
   dinnerLabel?: string;
 }) {
   const dinnerName = dinnerLabel ?? "dinner";
-  const hoursLabel = formatHours(result.hours);
   const workOwner = label ? `${label}'s work` : "your work";
   const liveAnnouncement = `${formatMoney(price)} is ${formatHoursSpoken(result.hours)} of ${workOwner}`;
 
@@ -27,11 +27,7 @@ export default function ResultCard({
       <span className="sr-only" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
       </span>
-      <span className="hours-display mt-2" aria-hidden="true">
-        <span key={hoursLabel} className="result-hours hours-value">
-          {hoursLabel}
-        </span>
-      </span>
+      <HoursOdometer hours={result.hours} className="result-hours mt-2" announce={false} />
       <span className="text-[var(--subtle)] text-sm" aria-hidden="true">
         of {workOwner}
       </span>
