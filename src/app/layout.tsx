@@ -5,6 +5,7 @@ import TabBar from "@/components/TabBar";
 import DesktopShell from "@/components/DesktopShell";
 import { PreferencesProvider } from "@/components/PreferencesProvider";
 import AnalyticsConsent from "@/components/AnalyticsConsent";
+import { SITE_URL } from "@/lib/ogParams";
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -13,13 +14,41 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "RealCost: what does this actually cost you?",
   description:
     "Turn any price into hours of your life, then ask: what does it cost someone else? No accounts, no bank link, and your wage stays on your device.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     title: "RealCost: what does this actually cost you?",
     description: "Same dollars. Different life.",
+    url: SITE_URL,
+    siteName: "RealCost",
+    locale: "en_US",
     type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "RealCost: what does this actually cost you?",
+    description: "Same dollars. Different life.",
+  },
+};
+
+const webAppJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "RealCost",
+  url: SITE_URL,
+  description:
+    "Turn any price into hours of your life, then ask: what does it cost someone else? No accounts, no bank link, and your wage stays on your device.",
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
   },
 };
 
@@ -57,6 +86,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: preferenceBootScript }} />
       </head>
       <body className="min-h-full flex flex-col font-sans" style={{ fontFamily: "var(--font-outfit), Outfit, system-ui, sans-serif" }}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(webAppJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
